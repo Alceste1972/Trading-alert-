@@ -1,23 +1,9 @@
-est notifica trading
-
-on:
-
-  workflow_dispatch:
-
+name: Test
+on: workflow_dispatch
 jobs:
-
   test:
-
     runs-on: ubuntu-latest
-
     steps:
-
-      - name: Invia notifica
-
-        env:
-
+      - env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-
-        run: |
-
-          curl --fail-with-body -sS -d Test-riuscito "https://ntfy.sh/$NTFY_TOPIC
+        run: curl --fail-with-body -sS -d Test-riuscito https://ntfy.sh/$NTFY_TOPIC
