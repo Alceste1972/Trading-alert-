@@ -1,4 +1,4 @@
-name: Test notifica trading
+est notifica trading
 
 on:
 
@@ -20,4 +20,4 @@ jobs:
 
         run: |
 
-          curl -f -d Test-riuscito https://ntfy.sh/$NTFY_TOPI
+          curl --fail-with-body -sS -d Test-riuscito "https://ntfy.sh/$NTFY_TOPIC
