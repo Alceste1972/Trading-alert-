@@ -20,4 +20,4 @@ jobs:
 
         run: |
 
-          curl --fail --silent --show-error -H "Title: Trading Alert" -H "Priority: high" -d "Test notifica riuscito!" "https://ntfy.sh/$NTFY_TOPIC
+          curl -f -d Test-riuscito https://ntfy.sh/$NTFY_TOPI
