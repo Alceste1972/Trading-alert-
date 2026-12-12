@@ -1,1 +1,9 @@
 
+name: Test dati oro e argento
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifica
+        run: echo 'Workflow funzionante'
