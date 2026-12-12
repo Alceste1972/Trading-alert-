@@ -11,12 +11,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Installa Dukascopy
-        run: npm install dukascopy-node
-      - name: Acquisizione prezzi
+      - run: npm install dukascopy-node
+      - name: Dati e notifica
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           node --input-type=module <<'JS'
           import { getRealTimeRates } from 'dukascopy-node';
+          const messages = [];
           for (const instrument of ['xauusd', 'xagusd']) {
             const data = await getRealTimeRates({
               instrument,
@@ -24,22 +26,51 @@ jobs:
               format: 'json',
               priceType: 'bid',
               dates: {
-                from: new Date(Date.now() - 48 * 3600000)
+                from: new Date(Date.now() - 72 * 3600000)
               }
             });
-            const rows = data.filter(r =>
+            const rows = new Map(data.filter(r =>
               Number.isFinite(r.timestamp) &&
-              r.timestamp + 300000 <= Date.now()
-            ).sort((a,b) => a.timestamp - b.timestamp);
-            if (!rows.length) throw new Error('Dati assenti');
-            console.log('STRUMENTO:', instrument);
-            console.log('CANDELE:', rows.length);
-            for (const r of rows.slice(-6)) {
-              console.log(new Date(r.timestamp).toISOString(),
-                'O:', r.open, 'H:', r.high,
-                'L:', r.low, 'C:', r.close);
+              r.timestamp % 300000 === 0 &&
+              r.timestamp + 300000 <= Date.now() &&
+              [r.open,r.high,r.low,r.close].every(Number.isFinite)
+            ).map(r => [r.timestamp,r]));
+            const candles = [];
+            for (const t of [...rows.keys()].sort((a,b)=>a-b)) {
+              if (t % 600000 !== 0) continue;
+              const a = rows.get(t);
+              const b = rows.get(t + 300000);
+              if (!b) continue;
+              candles.push({
+                timestamp: t,
+                open: a.open,
+                high: Math.max(a.high,b.high),
+                low: Math.min(a.low,b.low),
+                close: b.close
+              });
             }
-            console.log('ETA DATI MINUTI:',
-              Math.round((Date.now() - rows.at(-1).timestamp - 300000) / 60000));
+            if (!candles.length) throw new Error('Dati insufficienti');
+            const c = candles.at(-1);
+            const time = new Date(c.timestamp + 600000)
+              .toLocaleString('it-IT',{timeZone:'Europe/Rome'});
+            messages.push(instrument.toUpperCase() +
+              ' | Chiusura: ' + time +
+              '\nO: ' + c.open + ' H: ' + c.high +
+              '\nL: ' + c.low + ' C: ' + c.close);
+            console.log(instrument, candles.length, c);
           }
+          const topic = process.env.NTFY_TOPIC?.trim();
+          if (!topic) throw new Error('Secret mancante');
+          const response = await fetch('https://ntfy.sh', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+              topic,
+              title: 'TEST ORO E ARGENTO - 10 MIN',
+              message: 'Dati storici Dukascopy BID. Non e un segnale operativo.\n\n' +
+                messages.join('\n\n')
+            })
+          });
+          if (!response.ok) throw new Error('ntfy HTTP ' + response.status);
+          console.log('Notifica inviata');
           JS
