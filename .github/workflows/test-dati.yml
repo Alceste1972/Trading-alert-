@@ -1,4 +1,3 @@
-
 name: Test dati oro e argento
 on: workflow_dispatch
 permissions:
