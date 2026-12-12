@@ -1,9 +1,45 @@
 
 name: Test dati oro e argento
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Verifica
-        run: echo 'Workflow funzionante'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installa Dukascopy
+        run: npm install dukascopy-node
+      - name: Acquisizione prezzi
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+          for (const instrument of ['xauusd', 'xagusd']) {
+            const data = await getRealTimeRates({
+              instrument,
+              timeframe: 'm5',
+              format: 'json',
+              priceType: 'bid',
+              dates: {
+                from: new Date(Date.now() - 48 * 3600000)
+              }
+            });
+            const rows = data.filter(r =>
+              Number.isFinite(r.timestamp) &&
+              r.timestamp + 300000 <= Date.now()
+            ).sort((a,b) => a.timestamp - b.timestamp);
+            if (!rows.length) throw new Error('Dati assenti');
+            console.log('STRUMENTO:', instrument);
+            console.log('CANDELE:', rows.length);
+            for (const r of rows.slice(-6)) {
+              console.log(new Date(r.timestamp).toISOString(),
+                'O:', r.open, 'H:', r.high,
+                'L:', r.low, 'C:', r.close);
+            }
+            console.log('ETA DATI MINUTI:',
+              Math.round((Date.now() - rows.at(-1).timestamp - 300000) / 60000));
+          }
+          JS
