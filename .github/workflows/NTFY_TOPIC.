@@ -1,0 +1,56 @@
+name: Test dati oro e argento
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configura Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Installa Dukascopy
+        run: npm install dukascopy-node@1.52.0
+
+      - name: Test quotazioni
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+
+          for (const instrument of ['xauusd', 'xagusd']) {
+            const rows = await getRealTimeRates({
+              instrument,
+              timeframe: 'm5',
+              priceType: 'bid',
+              format: 'json',
+              dates: {
+                from: new Date(Date.now() - 48 * 3600000)
+              }
+            });
+
+            const closed = rows.filter(r =>
+              Number.isFinite(r.timestamp) &&
+              r.timestamp + 300000 <= Date.now()
+            ).sort((a,b) => a.timestamp - b.timestamp);
+
+            console.log('STRUMENTO:', instrument);
+            console.log('CANDELE CHIUSE:', closed.length);
+
+            if (!closed.length) {
+              throw new Error('Dati non disponibili');
+            }
+
+            const last = closed.at(-1);
+            console.log('UTC:', new Date(last.timestamp).toISOString());
+            console.log('ULTIME CANDELE:', JSON.stringify(closed.slice(-6)));
+            console.log('ETA DATI MINUTI:',
+              Math.round((Date.now() - last.timestamp - 300000) / 60000));
+          }
+          JS
