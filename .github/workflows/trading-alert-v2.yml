@@ -1,0 +1,470 @@
+name: Trading Alert V2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trading-alert-v2
+  cancel-in-progress: false
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm install --no-save dukascopy-node
+
+      - name: Motore tecnico V2
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+          import fs from 'node:fs';
+
+          const TF = 600000;
+          const MAX_AGE = 12 * 60000;
+          const THRESHOLD = 70;
+          const FILE = 'trading-state-v2.json';
+          const LOG = 'trading-signals-v2.jsonl';
+
+          const state = fs.existsSync(FILE)
+            ? JSON.parse(fs.readFileSync(FILE,'utf8'))
+            : {};
+
+          async function notify(title,message) {
+            const topic = process.env.NTFY_TOPIC?.trim();
+            if (!topic) throw new Error('Secret mancante');
+
+            const response = await fetch('https://ntfy.sh',{
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({
+                topic,title,message,priority:4
+              })
+            });
+
+            if (!response.ok)
+              throw new Error('ntfy HTTP '+response.status);
+          }
+
+          function aggregate(rows,minutes) {
+            const step = minutes*60000;
+            const count = minutes/5;
+            const out = [];
+
+            for (const t of [...rows.keys()].sort((a,b)=>a-b)) {
+              if (t%step!==0) continue;
+
+              const group = Array.from({length:count},
+                (_,i)=>rows.get(t+i*300000));
+
+              if (group.some(x=>!x)) continue;
+              if (t+step>Date.now()) continue;
+
+              out.push({
+                timestamp:t,
+                open:group[0].open,
+                high:Math.max(...group.map(x=>x.high)),
+                low:Math.min(...group.map(x=>x.low)),
+                close:group.at(-1).close
+              });
+            }
+            return out;
+          }
+
+          function pivots(candles,type) {
+            const out=[];
+            for (let i=2;i<candles.length-2;i++) {
+              const x=candles[i][type];
+              const neighbours=[
+                candles[i-2][type],
+                candles[i-1][type],
+                candles[i+1][type],
+                candles[i+2][type]
+              ];
+              const valid=type==='low'
+                ? neighbours.every(v=>x<v)
+                : neighbours.every(v=>x>v);
+              if(valid) out.push({i,x});
+            }
+            return out;
+          }
+
+          function archive(event) {
+            fs.appendFileSync(LOG,JSON.stringify(event)+'\n');
+          }
+
+          for(const instrument of ['xauusd','xagusd']) {
+
+            const data=await getRealTimeRates({
+              instrument,
+              timeframe:'m5',
+              format:'json',
+              priceType:'bid',
+              dates:{
+                from:new Date(Date.now()-120*3600000)
+              }
+            });
+
+            const rows=new Map(data.filter(r=>
+              Number.isFinite(r.timestamp) &&
+              r.timestamp%300000===0 &&
+              r.timestamp+300000<=Date.now() &&
+              [r.open,r.high,r.low,r.close].every(Number.isFinite) &&
+              r.high>=Math.max(r.open,r.close) &&
+              r.low<=Math.min(r.open,r.close)
+            ).map(r=>[r.timestamp,r]));
+
+            const m10=aggregate(rows,10);
+            const h1=aggregate(rows,60);
+            const recent=m10.slice(-41);
+
+            if(recent.length<41 ||
+               recent.some((r,i)=>i>0 &&
+                 r.timestamp-recent[i-1].timestamp!==TF)) {
+              console.log(instrument,'Serie M10 insufficiente');
+              continue;
+            }
+
+            const c=recent.at(-1);
+            const p=recent.at(-2);
+            const end=c.timestamp+TF;
+            const age=Date.now()-end;
+
+            if(age<0 || age>MAX_AGE) {
+              console.log(instrument,'Dati obsoleti',age/60000);
+              continue;
+            }
+
+            const old=state[instrument] || {};
+
+            if(old.lastProcessed>=end) {
+              console.log(instrument,'Candela gia analizzata');
+              continue;
+            }
+
+            const history=recent.slice(-21,-1);
+            const support=Math.min(...history.map(x=>x.low));
+            const resistance=Math.max(...history.map(x=>x.high));
+
+            const tr=history.slice(1).map((x,i)=>
+              Math.max(
+                x.high-x.low,
+                Math.abs(x.high-history[i].close),
+                Math.abs(x.low-history[i].close)
+              ));
+
+            const atr=tr.slice(-14).reduce((a,b)=>a+b,0)/14;
+            const body=Math.abs(c.close-c.open);
+            const span=c.high-c.low;
+            const upper=c.high-Math.max(c.open,c.close);
+            const lower=Math.min(c.open,c.close)-c.low;
+
+            if(!(atr>0 && span>0 && resistance>support))
+              continue;
+
+            const tol=atr*0.25;
+            const bullish=[];
+            const bearish=[];
+            let long=0;
+            let short=0;
+
+            function L(n,r) {
+              long+=n;
+              bullish.push(r);
+            }
+
+            function S(n,r) {
+              short+=n;
+              bearish.push(r);
+            }
+
+            if(c.close>resistance+tol)
+              L(45,'Breakout rialzista M10');
+
+            if(c.close<support-tol)
+              S(45,'Breakout ribassista M10');
+
+            if(c.low<support-tol && c.close>support)
+              L(35,'Falso breakout ribassista');
+
+            if(c.high>resistance+tol && c.close<resistance)
+              S(35,'Falso breakout rialzista');
+
+            if(body>0 && lower>=2*body &&
+               upper<=body && c.close>c.open)
+              L(20,'Hammer candidato');
+
+            if(body>0 && upper>=2*body &&
+               lower<=body && c.close<c.open)
+              S(20,'Shooting star candidata');
+
+            if(p.close<p.open && c.close>c.open &&
+               c.open<=p.close && c.close>=p.open)
+              L(20,'Bullish engulfing');
+
+            if(p.close>p.open && c.close<c.open &&
+               c.open>=p.close && c.close<=p.open)
+              S(20,'Bearish engulfing');
+
+            if(span>=1.5*atr && body/span>=0.6) {
+              if(c.close>c.open)
+                L(20,'Accelerazione rialzista');
+              else
+                S(20,'Accelerazione ribassista');
+            }
+
+            if(c.high>p.high && c.low>p.low)
+              L(15,'Massimo e minimo crescenti');
+
+            if(c.high<p.high && c.low<p.low)
+              S(15,'Massimo e minimo decrescenti');
+
+            const prior=recent.slice(-22,-2);
+            const prevHigh=Math.max(...prior.map(x=>x.high));
+            const prevLow=Math.min(...prior.map(x=>x.low));
+
+            if(p.close>prevHigh+tol &&
+               Math.abs(c.low-prevHigh)<=tol &&
+               c.close>prevHigh)
+              L(40,'Breakout e retest rialzista');
+
+            if(p.close<prevLow-tol &&
+               Math.abs(c.high-prevLow)<=tol &&
+               c.close<prevLow)
+              S(40,'Breakout e retest ribassista');
+
+            const base=recent.slice(0,-1);
+            const lows=pivots(base,'low');
+            const highs=pivots(base,'high');
+
+            if(lows.length>=2) {
+              const a=lows.at(-2);
+              const b=lows.at(-1);
+
+              if(b.i-a.i>=4 &&
+                 Math.abs(a.x-b.x)<=atr*0.5) {
+
+                const neck=Math.max(
+                  ...base.slice(a.i,b.i+1).map(x=>x.high));
+
+                if(neck-Math.max(a.x,b.x)>=atr &&
+                   p.close<=neck && c.close>neck+tol)
+                  L(45,'Doppio minimo confermato');
+              }
+            }
+
+            if(highs.length>=2) {
+              const a=highs.at(-2);
+              const b=highs.at(-1);
+
+              if(b.i-a.i>=4 &&
+                 Math.abs(a.x-b.x)<=atr*0.5) {
+
+                const neck=Math.min(
+                  ...base.slice(a.i,b.i+1).map(x=>x.low));
+
+                if(Math.min(a.x,b.x)-neck>=atr &&
+                   p.close>=neck && c.close<neck-tol)
+                  S(45,'Doppio massimo confermato');
+              }
+            }
+
+            if(highs.length>=2) {
+              const a=highs.at(-2);
+              const b=highs.at(-1);
+              const slope=(b.x-a.x)/(b.i-a.i);
+              const line=i=>b.x+slope*(i-b.i);
+
+              if(slope<0 &&
+                 p.close<=line(recent.length-2) &&
+                 c.close>line(recent.length-1)+tol)
+                L(25,'Rottura trendline discendente');
+            }
+
+            if(lows.length>=2) {
+              const a=lows.at(-2);
+              const b=lows.at(-1);
+              const slope=(b.x-a.x)/(b.i-a.i);
+              const line=i=>b.x+slope*(i-b.i);
+
+              if(slope>0 &&
+                 p.close>=line(recent.length-2) &&
+                 c.close<line(recent.length-1)-tol)
+                S(25,'Rottura trendline ascendente');
+            }
+
+            const hours=h1.filter(x=>
+              x.timestamp+3600000<=end).slice(-3);
+
+            let hourly='Non disponibile';
+
+            if(hours.length===3 &&
+               hours.every((x,i)=>i===0 ||
+                 x.timestamp-hours[i-1].timestamp===3600000) &&
+               end-(hours.at(-1).timestamp+3600000)<3600000) {
+
+              if(hours[2].close>hours[1].close &&
+                 hours[1].close>hours[0].close) {
+                hourly='Rialzista';
+                if(long>0) L(15,'Conferma H1 rialzista');
+              } else if(hours[2].close<hours[1].close &&
+                        hours[1].close<hours[0].close) {
+                hourly='Ribassista';
+                if(short>0) S(15,'Conferma H1 ribassista');
+              } else {
+                hourly='Neutrale';
+              }
+            }
+
+            const range=resistance-support;
+
+            const fib=[0.382,0.5,0.618].map(f=>
+              (support+range*f).toFixed(3));
+
+            const time=new Date(end).toLocaleString(
+              'it-IT',{timeZone:'Europe/Rome'});
+
+            long=Math.min(100,long);
+            short=Math.min(100,short);
+
+            const report={
+              instrument,time,
+              timestamp:end,
+              price:c.close,
+              long,short,
+              support,resistance,
+              fibonacci:fib,
+              hourly,
+              ageMinutes:age/60000,
+              bullish,bearish
+            };
+
+            console.log(JSON.stringify(report));
+
+            let active=old.active || null;
+
+            if(active) {
+              const elapsed=m10.filter(x=>
+                x.timestamp+TF>active.timestamp &&
+                x.timestamp+TF<=end);
+
+              const invalid=elapsed.find(x=>
+                active.direction==='LONG'
+                  ? x.close<active.invalidation
+                  : x.close>active.invalidation);
+
+              if(invalid) {
+                await notify(
+                  'TEST - INVALIDAZIONE '+instrument.toUpperCase(),
+                  active.direction+
+                  '\nLivello: '+active.invalidation+
+                  '\nChiusura: '+invalid.close+
+                  '\nFonte Dukascopy BID M10'+
+                  '\nSegnale sperimentale.'
+                );
+
+                archive({
+                  type:'INVALIDATION',
+                  instrument,
+                  signal:active,
+                  price:invalid.close,
+                  timestamp:invalid.timestamp+TF
+                });
+
+                active=null;
+              }
+            }
+
+            if(Math.max(long,short)>=THRESHOLD &&
+               Math.abs(long-short)>=20) {
+
+              const isLong=long>short;
+              const direction=isLong?'LONG':'SHORT';
+              const score=isLong?long:short;
+              const reasons=isLong?bullish:bearish;
+              const invalidation=isLong?c.low:c.high;
+
+              const duplicate=active &&
+                active.direction===direction;
+
+              if(!duplicate && !active) {
+
+                const signal={
+                  direction,score,
+                  timestamp:end,
+                  price:c.close,
+                  invalidation,
+                  reasons
+                };
+
+                const message=
+                  'Punteggio: '+score+'/100'+
+                  '\nPrezzo BID: '+c.close+
+                  '\nChiusura M10: '+time+
+                  '\nAnzianita dati: '+(age/60000).toFixed(1)+' min'+
+                  '\nTrend H1: '+hourly+
+                  '\n\n'+reasons.join('\n')+
+                  '\n\nSupporto: '+support+
+                  '\nResistenza: '+resistance+
+                  '\nFibonacci 38.2/50/61.8: '+fib.join(' / ')+
+                  '\nInvalidazione: '+invalidation+
+                  '\n\nFonte: Dukascopy BID'+
+                  '\nDifferenziale Revolut non verificato'+
+                  '\nPunteggio non probabilistico'+
+                  '\nRischio leva, spread, gap e slippage'+
+                  '\nSegnale sperimentale non operativo';
+
+                await notify(
+                  'TEST V2 - '+instrument.toUpperCase()+' '+direction,
+                  message
+                );
+
+                archive({
+                  type:'SIGNAL',
+                  instrument,
+                  ...signal,
+                  hourly
+                });
+
+                active=signal;
+              } else {
+                console.log(instrument,'Segnale gia attivo');
+              }
+            }
+
+            state[instrument]={
+              lastProcessed:end,
+              active
+            };
+
+            fs.writeFileSync(FILE,
+              JSON.stringify(state,null,2));
+          }
+
+          console.log('Analisi V2 completata');
+          JS
+
+      - name: Salvataggio stato e archivio
+        if: always()
+        run: |
+          git config user.name "Trading Alert Bot"
+          git config user.email "actions@users.noreply.github.com"
+          for file in trading-state-v2.json trading-signals-v2.jsonl; do
+            if [ -f "$file" ]; then
+              git add "$file"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Aggiornamento stato Trading Alert V2"
+            git push
+          fi
