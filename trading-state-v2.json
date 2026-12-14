@@ -1,10 +1,10 @@
 {
   "xauusd": {
-    "lastProcessed": 1797282000000,
+    "lastProcessed": 1797282600000,
     "active": null
   },
   "xagusd": {
-    "lastProcessed": 1797282000000,
+    "lastProcessed": 1797282600000,
     "active": {
       "direction": "SHORT",
       "score": 75,
