@@ -2,7 +2,7 @@ name: Trading Alert V2
 
 on:
   workflow_dispatch:
-schedule:
+  schedule:
     - cron: '2-57/5 * * * 1-5'
 permissions:
   contents: write
