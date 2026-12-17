@@ -1,6 +1,6 @@
 {
   "xauusd": {
-    "lastProcessed": 1797458400000,
+    "lastProcessed": 1797486600000,
     "active": {
       "direction": "SHORT",
       "score": 85,
@@ -15,18 +15,7 @@
     }
   },
   "xagusd": {
-    "lastProcessed": 1797458400000,
-    "active": {
-      "direction": "SHORT",
-      "score": 100,
-      "timestamp": 1797368400000,
-      "price": 42.762,
-      "invalidation": 42.9,
-      "reasons": [
-        "Breakout ribassista M10",
-        "Massimo e minimo decrescenti",
-        "Breakout e retest ribassista"
-      ]
-    }
+    "lastProcessed": 1797486600000,
+    "active": null
   }
 }
