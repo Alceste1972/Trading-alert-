@@ -1,6 +1,6 @@
 {
   "xauusd": {
-    "lastProcessed": 1797615000000,
+    "lastProcessed": 1797615600000,
     "active": {
       "direction": "SHORT",
       "score": 95,
@@ -16,7 +16,18 @@
     }
   },
   "xagusd": {
-    "lastProcessed": 1797615000000,
-    "active": null
+    "lastProcessed": 1797615600000,
+    "active": {
+      "direction": "LONG",
+      "score": 75,
+      "timestamp": 1797615600000,
+      "price": 42.841,
+      "invalidation": 42.682,
+      "reasons": [
+        "Breakout rialzista M10",
+        "Massimo e minimo crescenti",
+        "Conferma H1 rialzista"
+      ]
+    }
   }
 }
