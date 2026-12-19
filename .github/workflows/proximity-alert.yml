@@ -2,9 +2,16 @@ name: Trading Proximity V1
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '4-59/5 * * * 1-5'
+    - cron: '4-59/5 21-23 * * 0'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: trading-proximity-v1
+  cancel-in-progress: false
 
 jobs:
   proximity:
@@ -20,123 +27,239 @@ jobs:
 
       - run: npm install --no-save dukascopy-node
 
-      - name: Test storico e prossimita
+      - name: Motore Proximity V1
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           node --input-type=module <<'JS'
-          import { getHistoricalRates } from 'dukascopy-node';
+          import { getRealTimeRates } from 'dukascopy-node';
+          import fs from 'node:fs';
+
+          const FILE = 'proximity-state-v1.json';
+          const MAX_AGE = 5 * 60000;
 
           const instruments = [
-            ['ORO','xauusd',0.40,3705],
-            ['GAS','gascmdusd',0.75,3.35],
-            ['NASDAQ','usatechidxusd',0.40,28150],
-            ['S&P 500','usa500idxusd',0.30,7240],
-            ['WTI','lightcmdusd',0.50,85]
+            {
+              name:'ORO',
+              symbol:'xauusd',
+              threshold:0.40,
+              enabled:true,
+              digits:2,
+              levels:[3605,3616,3628,3687,3691,3705,3720]
+            },
+            {
+              name:'GAS',
+              symbol:'gascmdusd',
+              threshold:0.75,
+              enabled:false,
+              digits:3,
+              levels:[3.25,3.35,3.382,3.557,3.611]
+            },
+            {
+              name:'NASDAQ',
+              symbol:'usatechidxusd',
+              threshold:0.40,
+              enabled:true,
+              digits:2,
+              levels:[27364,28000,28150,28886]
+            },
+            {
+              name:'S&P 500',
+              symbol:'usa500idxusd',
+              threshold:0.30,
+              enabled:true,
+              digits:2,
+              levels:[7200,7240,7355,7425,7475]
+            },
+            {
+              name:'WTI',
+              symbol:'lightcmdusd',
+              threshold:0.50,
+              enabled:false,
+              digits:3,
+              levels:[83,85,87.46]
+            }
           ];
 
-          const results = [];
-          const simulations = [];
-
-          function distance(price, level) {
-            return Math.abs(price-level)/level*100;
-          }
-
-          function approaching(previous, current, level, threshold) {
-            const before = distance(previous,level);
-            const now = distance(current,level);
-            return before > threshold &&
-              now <= threshold && now < before;
-          }
-
-          for (const [name,instrument,threshold,level] of instruments) {
-            try {
-              const rows = await getHistoricalRates({
-                instrument,
-                dates: {
-                  from: '2026-12-18T16:00:00Z',
-                  to: '2026-12-18T23:00:00Z'
-                },
-                timeframe: 'm1',
-                priceType: 'bid',
-                format: 'json',
-                volumes: false
-              });
-
-              const valid = rows.filter(r =>
-                Number.isFinite(r.close) &&
-                r.close > 0 &&
-                Number.isFinite(r.timestamp)
-              ).sort((a,b) => b.timestamp-a.timestamp);
-
-              const candle = valid[0];
-
-              if (!candle) {
-                results.push(`${name}: DATI ASSENTI`);
-              } else {
-                const time = new Date(candle.timestamp)
-                  .toLocaleString('it-IT',{
-                    timeZone:'Europe/Rome'
-                  });
-
-                results.push(
-                  `${name}: ${candle.close.toFixed(3)}` +
-                  ` | ${time} | ${valid.length} candele`
-                );
-              }
-            } catch(e) {
-              console.error(name,e);
-              results.push(`${name}: ERRORE DATI`);
-            }
-
-            const previous = level*(1-threshold*1.5/100);
-            const current = level*(1-threshold*0.8/100);
-
-            const ok = approaching(
-              previous,current,level,threshold
-            );
-
-            const repeat = approaching(
-              current,current,level,threshold
-            );
-
-            simulations.push(
-              `${name}: ${ok && !repeat ? 'OK' : 'ERRORE'}` +
-              ` | soglia ${threshold}%` +
-              ` | distanza ${distance(current,level).toFixed(2)}%`
-            );
-          }
-
-          const message = [
-            'TEST STORICO - VENERDI 18/12',
-            'Fonte: Dukascopy - BID M1',
-            ...results,
-            '',
-            'SIMULAZIONE AVVICINAMENTO',
-            ...simulations,
-            '',
-            'Dati storici, non in tempo reale.',
-            'Differenziale Revolut non verificato.',
-            'NESSUN SEGNALE OPERATIVO.'
-          ].join('\n');
-
-          console.log(message);
+          const state = fs.existsSync(FILE)
+            ? JSON.parse(fs.readFileSync(FILE,'utf8'))
+            : {};
 
           const topic = process.env.NTFY_TOPIC?.trim();
           if (!topic) throw new Error('Secret NTFY mancante');
 
-          const response = await fetch('https://ntfy.sh',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({
-              topic,
-              title:'AVVISO !!! - TEST STORICO V1',
-              message,
-              priority:4
-            })
-          });
-
-          if (!response.ok) {
-            throw new Error(`NTFY HTTP ${response.status}`);
+          function distance(price,level) {
+            return Math.abs(price-level)/level*100;
           }
+
+          async function notify(title,message) {
+            const response = await fetch('https://ntfy.sh',{
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({
+                topic,title,message,priority:4
+              })
+            });
+
+            if (!response.ok) {
+              throw new Error(`NTFY HTTP ${response.status}`);
+            }
+          }
+
+          for (const item of instruments) {
+            try {
+              const rows = await getRealTimeRates({
+                instrument:item.symbol,
+                timeframe:'tick',
+                format:'json',
+                last:10
+              });
+
+              const tick = rows.filter(r =>
+                Number.isFinite(r.bidPrice) &&
+                Number.isFinite(r.askPrice) &&
+                Number.isFinite(r.timestamp) &&
+                r.bidPrice > 0 &&
+                r.askPrice >= r.bidPrice
+              ).sort((a,b) =>
+                b.timestamp-a.timestamp
+              )[0];
+
+              if (!tick) {
+                console.log(item.name,'DATI ASSENTI');
+                continue;
+              }
+
+              const age = Date.now()-tick.timestamp;
+
+              if (age < 0 || age > MAX_AGE) {
+                console.log(item.name,'DATI NON RECENTI');
+                continue;
+              }
+
+              const price = (tick.askPrice+tick.bidPrice)/2;
+              const spread = tick.askPrice-tick.bidPrice;
+
+              console.log(
+                item.name,
+                price,
+                new Date(tick.timestamp).toISOString(),
+                'Spread:',spread
+              );
+
+              if (!item.enabled) {
+                console.log('Solo monitoraggio');
+                continue;
+              }
+
+              const old = state[item.symbol] || {};
+              const previous = old.price;
+              const locks = {...(old.locks || {})};
+              const alerts = [];
+
+              if (old.timestamp >= tick.timestamp) continue;
+
+              for (const level of item.levels) {
+                const key = String(level);
+                const now = distance(price,level);
+                const reset = item.threshold+0.30;
+
+                if (locks[key]) {
+                  if (now > reset) locks[key] = false;
+                  continue;
+                }
+
+                if (!Number.isFinite(previous)) continue;
+
+                const before = distance(previous,level);
+
+                const approaching =
+                  before > item.threshold &&
+                  now <= item.threshold &&
+                  now < before;
+
+                const crossing =
+                  (previous < level && price >= level) ||
+                  (previous > level && price <= level);
+
+                if (approaching || crossing) {
+                  locks[key] = true;
+
+                  const direction = price > previous
+                    ? 'DAL BASSO - RIALZO'
+                    : 'DALL ALTO - RIBASSO';
+
+                  const scenario = previous < level
+                    ? 'SHORT su rifiuto / LONG su breakout'
+                    : 'LONG su tenuta / SHORT su rottura';
+
+                  alerts.push([
+                    `Livello: ${level}`,
+                    `Distanza: ${now.toFixed(2)}%`,
+                    direction,
+                    crossing
+                      ? 'ATTRAVERSAMENTO TRA RILEVAZIONI'
+                      : 'AVVICINAMENTO',
+                    scenario
+                  ].join('\n'));
+                }
+              }
+
+              if (alerts.length) {
+                const time = new Date(tick.timestamp)
+                  .toLocaleString('it-IT',{
+                    timeZone:'Europe/Rome'
+                  });
+
+                const gap = old.timestamp &&
+                  tick.timestamp-old.timestamp > 15*60000;
+
+                await notify(
+                  `AVVISO !!! - ${item.name}`,
+                  [
+                    'ALERT DI PROSSIMITA',
+                    `Prezzo: ${price.toFixed(item.digits)}`,
+                    `Ora: ${time}`,
+                    `Spread fonte: ${spread.toFixed(item.digits)}`,
+                    `Eta dato: ${(age/60000).toFixed(1)} min`,
+                    `Soglia: ${item.threshold}%`,
+                    ...alerts,
+                    gap ? 'ATTENZIONE: possibile gap o ritardo.' : '',
+                    'Fonte: Dukascopy - MID',
+                    'Differenziale Revolut non verificato.',
+                    'Controllare grafico e spread Revolut.',
+                    'Attenzione a leva e liquidazione.',
+                    'NON E UN SEGNALE DI INGRESSO.',
+                    'Attendere conferma V10.'
+                  ].filter(Boolean).join('\n\n')
+                );
+              }
+
+              state[item.symbol] = {
+                price,
+                timestamp:tick.timestamp,
+                locks
+              };
+
+            } catch(e) {
+              console.error(item.name,e);
+            }
+          }
+
+          fs.writeFileSync(
+            FILE,
+            JSON.stringify(state,null,2)
+          );
           JS
+
+      - name: Salva memoria alert
+        run: |
+          git config user.name "Trading Alert Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add proximity-state-v1.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Update proximity state"
+          git pull --rebase origin main
+          git push origin HEAD:main
