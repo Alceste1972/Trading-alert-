@@ -1,0 +1,110 @@
+name: Trading Proximity V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proximity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm install --no-save dukascopy-node
+
+      - name: Test Proximity V1
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+
+          const instruments = [
+            ['ORO', 'xauusd', 0.40],
+            ['GAS', 'gascmdusd', 0.75],
+            ['NASDAQ', 'usatechidxusd', 0.40],
+            ['S&P 500', 'usa500idxusd', 0.30],
+            ['WTI', 'lightcmdusd', 0.50]
+          ];
+
+          const results = [];
+
+          for (const [name, instrument, threshold] of instruments) {
+            try {
+              const rows = await getRealTimeRates({
+                instrument,
+                timeframe: 'tick',
+                format: 'json',
+                last: 10
+              });
+
+              const tick = rows.sort(
+                (a,b) => b.timestamp-a.timestamp
+              )[0];
+
+              if (!tick) {
+                results.push(`${name}: dati assenti`);
+                continue;
+              }
+
+              const price = (tick.askPrice + tick.bidPrice)/2;
+              const age = (Date.now()-tick.timestamp)/60000;
+
+              if (!Number.isFinite(price) || price <= 0 ||
+                  !Number.isFinite(age) || age < 0) {
+                results.push(`${name}: dati non validi`);
+                continue;
+              }
+
+              const status = age <= 5
+                ? 'AGGIORNATO'
+                : 'NON AGGIORNATO';
+
+              results.push(
+                `${name}: ${price.toFixed(3)} | ` +
+                `${status} | ${age.toFixed(1)} min | ` +
+                `Soglia ${threshold}%`
+              );
+            } catch (e) {
+              results.push(`${name}: errore acquisizione`);
+            }
+          }
+
+          const message = [
+            'TEST PROXIMITY V1',
+            ...results,
+            'Fonte: Dukascopy',
+            'Differenziale Revolut non verificato',
+            'NESSUN SEGNALE OPERATIVO'
+          ].join('\n');
+
+          console.log(message);
+
+          const topic = process.env.NTFY_TOPIC?.trim();
+          if (!topic) throw new Error('Secret NTFY mancante');
+
+          const response = await fetch('https://ntfy.sh', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              topic,
+              title: 'AVVISO !!! - TEST V1',
+              message,
+              priority: 4
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`NTFY HTTP ${response.status}`);
+          }
+          JS
