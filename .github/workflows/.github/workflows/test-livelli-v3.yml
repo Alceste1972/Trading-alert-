@@ -1,0 +1,358 @@
+name: Test Livelli Strutturali V3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm install --no-save dukascopy-node
+
+      - name: Riconoscimento livelli storici
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+
+          const CUT = Date.parse(
+            '2026-12-22T07:00:00Z'
+          );
+
+          const instruments = [
+            ['ORO','xauusd',2],
+            ['GAS','gascmdusd',3],
+            ['NASDAQ','usatechidxusd',2],
+            ['S&P 500','usa500idxusd',2],
+            ['WTI','lightcmdusd',3]
+          ];
+
+          const frames = [
+            {tf:'d1',days:180,ms:86400000,weight:30},
+            {tf:'h1',days:60,ms:3600000,weight:15}
+          ];
+
+          const summary = [];
+
+          async function load(symbol,f) {
+            const data = await getRealTimeRates({
+              instrument:symbol,
+              timeframe:f.tf,
+              format:'json',
+              priceType:'bid',
+              dates:{
+                from:new Date(CUT-f.days*86400000),
+                to:new Date(CUT)
+              }
+            });
+
+            return [...new Map(data.filter(r=>
+              Number.isFinite(r.timestamp) &&
+              r.timestamp+f.ms<=CUT &&
+              [r.open,r.high,r.low,r.close]
+                .every(Number.isFinite) &&
+              r.low>0 &&
+              r.high>=Math.max(r.open,r.close) &&
+              r.low<=Math.min(r.open,r.close)
+            ).map(r=>[r.timestamp,r]))
+              .values()].sort(
+                (a,b)=>a.timestamp-b.timestamp
+              );
+          }
+
+          function aggregateH4(rows) {
+            const groups = new Map();
+
+            for(const r of rows) {
+              const t=Math.floor(
+                r.timestamp/14400000
+              )*14400000;
+
+              if(t+14400000>CUT) continue;
+
+              if(!groups.has(t)) groups.set(t,[]);
+              groups.get(t).push(r);
+            }
+
+            return [...groups.entries()]
+              .map(([timestamp,g])=>({
+                timestamp,
+                open:g[0].open,
+                high:Math.max(...g.map(x=>x.high)),
+                low:Math.min(...g.map(x=>x.low)),
+                close:g.at(-1).close,
+                partial:g.length<4
+              }));
+          }
+
+          function pivots(rows,tf,weight) {
+            const out=[];
+
+            for(let i=2;i<rows.length-2;i++) {
+              const c=rows[i];
+
+              const neighbours=[
+                rows[i-2],rows[i-1],
+                rows[i+1],rows[i+2]
+              ];
+
+              const future=rows.slice(i+1,i+7);
+
+              if(c.low<=Math.min(
+                ...neighbours.map(x=>x.low)
+              ) && neighbours.some(x=>x.low>c.low)) {
+
+                const reaction=(
+                  Math.max(...future.map(x=>x.high))
+                  -c.low
+                )/c.low*100;
+
+                out.push({
+                  price:c.low,
+                  type:'LOW',
+                  tf,weight,
+                  timestamp:c.timestamp,
+                  reaction
+                });
+              }
+
+              if(c.high>=Math.max(
+                ...neighbours.map(x=>x.high)
+              ) && neighbours.some(x=>x.high<c.high)) {
+
+                const reaction=(
+                  c.high-
+                  Math.min(...future.map(x=>x.low))
+                )/c.high*100;
+
+                out.push({
+                  price:c.high,
+                  type:'HIGH',
+                  tf,weight,
+                  timestamp:c.timestamp,
+                  reaction
+                });
+              }
+            }
+
+            return out;
+          }
+
+          function cluster(points,tolerance) {
+            const zones=[];
+
+            for(const p of points.sort(
+              (a,b)=>a.price-b.price
+            )) {
+              const z=zones.at(-1);
+
+              if(z &&
+                (p.price-z.min)/z.min<=tolerance) {
+
+                z.points.push(p);
+                z.max=p.price;
+
+              } else {
+                zones.push({
+                  min:p.price,
+                  max:p.price,
+                  points:[p]
+                });
+              }
+            }
+
+            return zones.map(z=>{
+              const pts=z.points;
+
+              const price=pts.reduce(
+                (s,p)=>s+p.price*p.weight,0
+              )/pts.reduce(
+                (s,p)=>s+p.weight,0
+              );
+
+              const tf=[...new Set(
+                pts.map(p=>p.tf)
+              )];
+
+              const reactions=pts.map(
+                p=>p.reaction
+              );
+
+              const reaction=Math.max(...reactions);
+
+              const events=[];
+
+              for(const p of [...pts].sort(
+                (a,b)=>a.timestamp-b.timestamp
+              )) {
+                if(!events.length ||
+                  p.timestamp-events.at(-1)
+                    >=86400000) {
+                  events.push(p.timestamp);
+                }
+              }
+
+              const structural=Math.max(
+                ...pts.map(p=>p.weight)
+              );
+
+              const confluence=
+                tf.length===3?20:
+                tf.length===2?10:0;
+
+              const touches=Math.min(
+                20,events.length*5
+              );
+
+              const reactionScore=Math.min(
+                30,reaction*5
+              );
+
+              const score=Math.round(
+                structural+confluence+
+                touches+reactionScore
+              );
+
+              return {
+                price,
+                min:z.min,
+                max:z.max,
+                score,
+                tf,
+                touches:events.length,
+                reaction,
+                dates:events.map(t=>
+                  new Date(t).toISOString()
+                )
+              };
+            });
+          }
+
+          for(const [name,symbol,digits]
+            of instruments) {
+
+            try {
+              const daily=await load(
+                symbol,frames[0]
+              );
+
+              const hourly=await load(
+                symbol,frames[1]
+              );
+
+              if(daily.length<100 ||
+                hourly.length<500) {
+                throw new Error(
+                  'Storico insufficiente'
+                );
+              }
+
+              const h4=aggregateH4(hourly);
+
+              const price=hourly.at(-1).close;
+
+              const points=[
+                ...pivots(daily,'D1',30),
+                ...pivots(h4,'H4',25),
+                ...pivots(hourly,'H1',15)
+              ];
+
+              const tolerance=
+                name==='GAS'?0.003:0.0015;
+
+              const zones=cluster(
+                points,tolerance
+              );
+
+              const supports=zones.filter(
+                z=>z.max<price
+              ).sort((a,b)=>
+                b.score-a.score ||
+                b.price-a.price
+              ).slice(0,10);
+
+              const resistances=zones.filter(
+                z=>z.min>price
+              ).sort((a,b)=>
+                b.score-a.score ||
+                a.price-b.price
+              ).slice(0,10);
+
+              const nearest=zones.map(z=>({
+                ...z,
+                distance:Math.abs(
+                  z.price-price
+                )/price*100
+              })).sort(
+                (a,b)=>a.distance-b.distance
+              ).slice(0,10);
+
+              console.log(JSON.stringify({
+                name,
+                cutoff:new Date(CUT).toISOString(),
+                referencePrice:price,
+                referenceTime:new Date(
+                  hourly.at(-1).timestamp+
+                  3600000
+                ).toISOString(),
+                supports,
+                resistances,
+                nearest,
+                allZones:zones
+              },null,2));
+
+              const fmt=z=>
+                z.price.toFixed(digits)+
+                ' ['+z.score+'/100]';
+
+              summary.push([
+                name+' - '+price.toFixed(digits),
+                'Supporti: '+supports.slice(0,3)
+                  .map(fmt).join(' | '),
+                'Resistenze: '+resistances.slice(0,3)
+                  .map(fmt).join(' | ')
+              ].join('\n'));
+
+            } catch(e) {
+              console.error(name,e.message);
+              summary.push(name+': ERRORE');
+            }
+          }
+
+          const topic=process.env.NTFY_TOPIC?.trim();
+
+          if(!topic) throw new Error('Secret mancante');
+
+          const response=await fetch(
+            'https://ntfy.sh',{
+              method:'POST',
+              headers:{
+                'Content-Type':'application/json'
+              },
+              body:JSON.stringify({
+                topic,
+                title:'TEST LIVELLI V3',
+                priority:3,
+                message:
+                  'Simulazione storica 22/12 ore 08:00'+
+                  '\nNon sono segnali operativi.'+
+                  '\n\n'+summary.join('\n\n')
+              })
+            }
+          );
+
+          if(!response.ok)
+            throw new Error('NTFY '+response.status);
+
+          console.log('TEST LIVELLI V3 COMPLETATO');
+          JS
