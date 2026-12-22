@@ -1,0 +1,218 @@
+name: Test Strutturale V3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm install --no-save dukascopy-node
+
+      - name: Test dati strutturali
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+
+          const instruments = [
+            ['ORO','xauusd'],
+            ['GAS','gascmdusd'],
+            ['NASDAQ','usatechidxusd'],
+            ['S&P 500','usa500idxusd'],
+            ['WTI','lightcmdusd']
+          ];
+
+          const frames = [
+            {tf:'d1',days:180,ms:86400000},
+            {tf:'h1',days:60,ms:3600000},
+            {tf:'m5',days:5,ms:300000}
+          ];
+
+          const summary = [];
+
+          function aggregate(rows,ms,base) {
+            const map = new Map(
+              rows.map(r=>[r.timestamp,r])
+            );
+            const out = [];
+
+            for(const r of rows) {
+              const t = r.timestamp;
+              if(t % ms !== 0) continue;
+              if(t + ms > Date.now()) continue;
+
+              const group = Array.from(
+                {length:ms/base},
+                (_,i)=>map.get(t+i*base)
+              );
+
+              if(group.some(x=>!x)) continue;
+
+              out.push({
+                timestamp:t,
+                open:group[0].open,
+                high:Math.max(...group.map(x=>x.high)),
+                low:Math.min(...group.map(x=>x.low)),
+                close:group.at(-1).close
+              });
+            }
+            return out;
+          }
+
+          function report(name,tf,rows) {
+            if(!rows.length) {
+              console.log(name,tf,'DATI ASSENTI');
+              return tf+': ASSENTE';
+            }
+
+            const low = rows.reduce(
+              (a,b)=>a.low<b.low?a:b
+            );
+
+            const high = rows.reduce(
+              (a,b)=>a.high>b.high?a:b
+            );
+
+            console.log(JSON.stringify({
+              name,tf,
+              candles:rows.length,
+              first:new Date(rows[0].timestamp).toISOString(),
+              last:new Date(rows.at(-1).timestamp).toISOString(),
+              min:low.low,
+              minDate:new Date(low.timestamp).toISOString(),
+              max:high.high,
+              maxDate:new Date(high.timestamp).toISOString()
+            }));
+
+            const days = (
+              (rows.at(-1).timestamp-rows[0].timestamp)
+              /86400000
+            ).toFixed(1);
+
+            return tf+': '+rows.length+
+              ' candele / '+days+' giorni';
+          }
+
+          for(const [name,instrument] of instruments) {
+            const result = [name];
+
+            for(const f of frames) {
+              try {
+                const data = await getRealTimeRates({
+                  instrument,
+                  timeframe:f.tf,
+                  format:'json',
+                  priceType:'bid',
+                  dates:{
+                    from:new Date(
+                      Date.now()-f.days*86400000
+                    )
+                  }
+                });
+
+                const rows = [...new Map(
+                  data.filter(r=>
+                    Number.isFinite(r.timestamp) &&
+                    r.timestamp+f.ms<=Date.now() &&
+                    [r.open,r.high,r.low,r.close]
+                      .every(Number.isFinite) &&
+                    r.high>=Math.max(r.open,r.close) &&
+                    r.low<=Math.min(r.open,r.close)
+                  ).map(r=>[r.timestamp,r])
+                ).values()].sort(
+                  (a,b)=>a.timestamp-b.timestamp
+                );
+
+                result.push(report(name,f.tf,rows));
+
+                if(f.tf==='h1') {
+                  const h4 = aggregate(
+                    rows,14400000,3600000
+                  );
+                  result.push(report(name,'H4',h4));
+                }
+
+                if(f.tf==='m5') {
+                  const m10 = aggregate(
+                    rows,600000,300000
+                  );
+                  result.push(report(name,'M10',m10));
+                }
+
+              } catch(e) {
+                console.error(name,f.tf,e.message);
+                result.push(f.tf+': ERRORE');
+              }
+            }
+
+            try {
+              const ticks = await getRealTimeRates({
+                instrument,
+                timeframe:'tick',
+                format:'json',
+                last:10
+              });
+
+              const tick = ticks.filter(r=>
+                Number.isFinite(r.timestamp) &&
+                Number.isFinite(r.bidPrice) &&
+                Number.isFinite(r.askPrice) &&
+                r.bidPrice>0 &&
+                r.askPrice>=r.bidPrice
+              ).sort(
+                (a,b)=>b.timestamp-a.timestamp
+              )[0];
+
+              if(tick) {
+                const mid =
+                  (tick.bidPrice+tick.askPrice)/2;
+                const age =
+                  (Date.now()-tick.timestamp)/60000;
+
+                console.log(name,'TICK',mid,'ETA',age);
+
+                result.push(
+                  'Tick: '+mid.toFixed(3)+
+                  ' / eta '+age.toFixed(1)+' min'
+                );
+              } else {
+                result.push('Tick: ASSENTE');
+              }
+            } catch(e) {
+              console.error(name,'TICK',e.message);
+              result.push('Tick: ERRORE');
+            }
+
+            summary.push(result.join('\n'));
+          }
+
+          const topic = process.env.NTFY_TOPIC?.trim();
+          if(!topic) throw new Error('Secret mancante');
+
+          const response = await fetch('https://ntfy.sh',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+              topic,
+              title:'TEST DATI STRUTTURALI V3',
+              priority:3,
+              message:summary.join('\n\n')
+            })
+          });
+
+          if(!response.ok)
+            throw new Error('NTFY HTTP '+response.status);
+
+          console.log('TEST V3 COMPLETATO');
+          JS
