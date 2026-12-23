@@ -1,7 +1,7 @@
 {
   "xauusd": {
-    "price": 3610.42,
-    "timestamp": 1798047949745,
+    "price": 3608.77,
+    "timestamp": 1798048248476,
     "zones": [
       {
         "price": 3426.4050000000007,
@@ -167,8 +167,8 @@
     ]
   },
   "usatechidxusd": {
-    "price": 27720.771999999997,
-    "timestamp": 1798047950910,
+    "price": 27731.533000000003,
+    "timestamp": 1798048249584,
     "zones": [
       {
         "price": 24912.043,
@@ -313,8 +313,8 @@
     ]
   },
   "usa500idxusd": {
-    "price": 7347.818499999999,
-    "timestamp": 1798047951062,
+    "price": 7349.595499999999,
+    "timestamp": 1798048249878,
     "zones": [
       {
         "price": 6858.303,
@@ -349,7 +349,7 @@
         "min": 7294.916,
         "max": 7305.081,
         "manual": false,
-        "locked": true
+        "locked": false
       },
       {
         "price": 7417.093562500001,
