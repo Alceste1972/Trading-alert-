@@ -1,0 +1,457 @@
+name: Trading Structural V3
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12 * * * 1-5'
+    - cron: '12 21-23 * * 0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trading-structural-v3
+  cancel-in-progress: false
+
+jobs:
+  structural:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm install --no-save dukascopy-node
+
+      - name: Motore Structural V3
+        run: |
+          node --input-type=module <<'JS'
+          import { getRealTimeRates } from 'dukascopy-node';
+          import fs from 'node:fs';
+
+          const CUT = Date.now();
+          const DAY = 86400000;
+          const HOUR = 3600000;
+          const FILE = 'structural-levels-v3.json';
+          const MIN_SCORE = 70;
+
+          const instruments = [
+            ['ORO','xauusd',2],
+            ['GAS','gascmdusd',3],
+            ['NASDAQ','usatechidxusd',2],
+            ['S&P 500','usa500idxusd',2],
+            ['WTI','lightcmdusd',3]
+          ];
+
+          const previous = fs.existsSync(FILE)
+            ? JSON.parse(fs.readFileSync(FILE,'utf8'))
+            : {};
+
+          const output = {
+            version:'3.1',
+            generatedAt:new Date(CUT).toISOString(),
+            minimumScore:MIN_SCORE,
+            instruments:{}
+          };
+
+          async function load(symbol,tf,days,ms) {
+            const data = await getRealTimeRates({
+              instrument:symbol,
+              timeframe:tf,
+              format:'json',
+              priceType:'bid',
+              dates:{
+                from:new Date(CUT-days*DAY),
+                to:new Date(CUT)
+              }
+            });
+
+            return [...new Map(data.filter(r=>
+              Number.isFinite(r.timestamp) &&
+              r.timestamp+ms<=CUT &&
+              [r.open,r.high,r.low,r.close]
+                .every(Number.isFinite) &&
+              r.low>0 &&
+              r.high>=Math.max(r.open,r.close) &&
+              r.low<=Math.min(r.open,r.close)
+            ).map(r=>[r.timestamp,r]))
+              .values()]
+              .sort((a,b)=>a.timestamp-b.timestamp);
+          }
+
+          function aggregateH4(rows) {
+            const groups = new Map();
+
+            for(const r of rows) {
+              const t=Math.floor(
+                r.timestamp/(4*HOUR)
+              )*(4*HOUR);
+
+              if(t+4*HOUR>CUT) continue;
+
+              if(!groups.has(t)) groups.set(t,[]);
+              groups.get(t).push(r);
+            }
+
+            return [...groups.entries()]
+              .filter(([t,g])=>
+                g.length===4 &&
+                g.every((r,i)=>
+                  r.timestamp===t+i*HOUR
+                )
+              )
+              .map(([timestamp,g])=>({
+                timestamp,
+                open:g[0].open,
+                high:Math.max(...g.map(x=>x.high)),
+                low:Math.min(...g.map(x=>x.low)),
+                close:g.at(-1).close
+              }))
+              .sort((a,b)=>a.timestamp-b.timestamp);
+          }
+
+          function pivots(rows,tf,weight) {
+            const out=[];
+
+            for(let i=2;i<rows.length-2;i++) {
+              const c=rows[i];
+
+              const neighbours=[
+                rows[i-2],rows[i-1],
+                rows[i+1],rows[i+2]
+              ];
+
+              const future=rows.slice(i+1,i+7);
+
+              if(c.low<=Math.min(
+                ...neighbours.map(x=>x.low)
+              ) && neighbours.some(x=>x.low>c.low)) {
+
+                const reaction=(
+                  Math.max(...future.map(x=>x.high))
+                  -c.low
+                )/c.low*100;
+
+                out.push({
+                  price:c.low,
+                  type:'LOW',
+                  tf,weight,
+                  timestamp:c.timestamp,
+                  reaction:Math.max(0,reaction)
+                });
+              }
+
+              if(c.high>=Math.max(
+                ...neighbours.map(x=>x.high)
+              ) && neighbours.some(x=>x.high<c.high)) {
+
+                const reaction=(
+                  c.high-
+                  Math.min(...future.map(x=>x.low))
+                )/c.high*100;
+
+                out.push({
+                  price:c.high,
+                  type:'HIGH',
+                  tf,weight,
+                  timestamp:c.timestamp,
+                  reaction:Math.max(0,reaction)
+                });
+              }
+            }
+
+            return out;
+          }
+
+          function median(values) {
+            const v=[...values].sort((a,b)=>a-b);
+            const m=Math.floor(v.length/2);
+
+            return v.length%2
+              ? v[m]
+              : (v[m-1]+v[m])/2;
+          }
+
+          function cluster(points,tolerance) {
+            const zones=[];
+
+            for(const p of points.sort(
+              (a,b)=>a.price-b.price
+            )) {
+              const z=zones.at(-1);
+
+              if(z &&
+                (p.price-z.min)/z.min<=tolerance) {
+                z.points.push(p);
+                z.max=p.price;
+              } else {
+                zones.push({
+                  min:p.price,
+                  max:p.price,
+                  points:[p]
+                });
+              }
+            }
+
+            return zones.map(z=>{
+              const pts=z.points;
+
+              const price=pts.reduce(
+                (s,p)=>s+p.price*p.weight,0
+              )/pts.reduce(
+                (s,p)=>s+p.weight,0
+              );
+
+              const tf=[...new Set(
+                pts.map(p=>p.tf)
+              )];
+
+              const events=[];
+
+              for(const p of [...pts].sort(
+                (a,b)=>a.timestamp-b.timestamp
+              )) {
+                const last=events.at(-1);
+
+                if(!last ||
+                  p.timestamp-last.timestamp>=DAY) {
+                  events.push({
+                    timestamp:p.timestamp,
+                    reaction:p.reaction
+                  });
+                } else {
+                  last.reaction=Math.max(
+                    last.reaction,p.reaction
+                  );
+                }
+              }
+
+              const reaction=median(
+                events.map(e=>e.reaction)
+              );
+
+              const structural=Math.max(
+                ...pts.map(p=>p.weight)
+              );
+
+              const confluence=
+                tf.length===3?20:
+                tf.length===2?10:0;
+
+              const touches=Math.min(
+                20,events.length*5
+              );
+
+              const reactionScore=Math.min(
+                30,reaction*5
+              );
+
+              const score=Math.min(100,Math.round(
+                structural+confluence+
+                touches+reactionScore
+              ));
+
+              return {
+                price,
+                min:z.min,
+                max:z.max,
+                score,
+                tf,
+                touches:events.length,
+                reaction,
+                lastTouch:new Date(
+                  Math.max(...pts.map(p=>p.timestamp))
+                ).toISOString(),
+                dates:events.map(e=>
+                  new Date(e.timestamp).toISOString()
+                )
+              };
+            });
+          }
+
+          for(const [name,symbol,digits]
+            of instruments) {
+
+            try {
+              const daily=await load(
+                symbol,'d1',180,DAY
+              );
+
+              const hourly=await load(
+                symbol,'h1',60,HOUR
+              );
+
+              if(daily.length<100 ||
+                hourly.length<500) {
+                throw new Error(
+                  'Storico insufficiente'
+                );
+              }
+
+              const h4=aggregateH4(hourly);
+
+              if(h4.length<100) {
+                throw new Error(
+                  'Storico H4 insufficiente'
+                );
+              }
+
+              const price=hourly.at(-1).close;
+              const referenceTime=
+                hourly.at(-1).timestamp+HOUR;
+
+              const points=[
+                ...pivots(daily,'D1',30),
+                ...pivots(h4,'H4',25),
+                ...pivots(hourly,'H1',15)
+              ];
+
+              const tolerance=
+                name==='GAS'?0.003:0.0015;
+
+              const zones=cluster(
+                points,tolerance
+              ).map(z=>({
+                ...z,
+                distance:Math.abs(
+                  z.price-price
+                )/price*100
+              }));
+
+              const qualified=zones.filter(
+                z=>z.score>=MIN_SCORE
+              );
+
+              const supports=qualified.filter(
+                z=>z.max<price
+              ).sort((a,b)=>
+                a.distance-b.distance
+              );
+
+              const resistances=qualified.filter(
+                z=>z.min>price
+              ).sort((a,b)=>
+                a.distance-b.distance
+              );
+
+              const activeZones=qualified.filter(
+                z=>z.min<=price && z.max>=price
+              );
+
+              const strongest=[...qualified].sort(
+                (a,b)=>b.score-a.score ||
+                a.distance-b.distance
+              ).slice(0,10);
+
+              output.instruments[symbol]={
+                name,
+                digits,
+                status:'OK',
+                source:'Dukascopy BID',
+                updatedAt:new Date(CUT).toISOString(),
+                referencePrice:price,
+                referenceTime:new Date(
+                  referenceTime
+                ).toISOString(),
+                referenceAgeMinutes:
+                  (CUT-referenceTime)/60000,
+                candles:{
+                  D1:daily.length,
+                  H4:h4.length,
+                  H1:hourly.length
+                },
+                supports,
+                resistances,
+                activeZones,
+                strongest,
+                allZones:zones
+              };
+
+              const fmt=z=>
+                z.price.toFixed(digits)+
+                ' ['+z.score+'/100]';
+
+              console.log(name,
+                price.toFixed(digits)
+              );
+
+              console.log(
+                'SUPPORTI:',
+                supports.slice(0,5).map(fmt).join(' | ')
+              );
+
+              console.log(
+                'RESISTENZE:',
+                resistances.slice(0,5).map(fmt).join(' | ')
+              );
+
+              console.log(
+                'ZONE ATTIVE:',
+                activeZones.map(fmt).join(' | ')
+              );
+
+              console.log(
+                'Livelli qualificati:',
+                qualified.length
+              );
+
+            } catch(e) {
+              console.error(name,e.message);
+
+              const old=previous.instruments?.[symbol];
+
+              output.instruments[symbol]={
+                ...(old || {name,digits}),
+                status:old?'STALE':'ERROR',
+                error:e.message
+              };
+            }
+          }
+
+          fs.writeFileSync(
+            FILE,
+            JSON.stringify(output,null,2)
+          );
+
+          const successful=Object.values(
+            output.instruments
+          ).filter(x=>x.status==='OK').length;
+
+          console.log(
+            'STRUCTURAL V3:',
+            successful+'/'+instruments.length,
+            'strumenti aggiornati'
+          );
+
+          if(successful===0) {
+            throw new Error(
+              'Nessuno strumento aggiornato'
+            );
+          }
+          JS
+
+      - name: Salva livelli strutturali
+        run: |
+          git config user.name "Trading Alert Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add structural-levels-v3.json
+
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git commit -m "Update structural levels V3"
+
+          for attempt in 1 2 3; do
+            git pull --rebase origin main || exit 1
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+
+          exit 1
