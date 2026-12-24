@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "generatedAt": "2026-12-24T20:47:24.044Z",
+  "generatedAt": "2026-12-24T21:44:00.380Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -8,10 +8,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-24T20:47:24.044Z",
+      "updatedAt": "2026-12-24T21:44:00.380Z",
       "referencePrice": 3635.716,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 107.40073333333333,
+      "referenceAgeMinutes": 164.00633333333334,
       "candles": {
         "D1": 153,
         "H4": 219,
@@ -2289,10 +2289,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-24T20:47:24.044Z",
+      "updatedAt": "2026-12-24T21:44:00.380Z",
       "referencePrice": 3.1232,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 107.40073333333333,
+      "referenceAgeMinutes": 164.00633333333334,
       "candles": {
         "D1": 154,
         "H4": 218,
@@ -4843,10 +4843,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-24T20:47:24.044Z",
+      "updatedAt": "2026-12-24T21:44:00.380Z",
       "referencePrice": 27971.82,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 107.40073333333333,
+      "referenceAgeMinutes": 164.00633333333334,
       "candles": {
         "D1": 154,
         "H4": 217,
@@ -6886,10 +6886,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-24T20:47:24.044Z",
+      "updatedAt": "2026-12-24T21:44:00.380Z",
       "referencePrice": 7425.606,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 107.40073333333333,
+      "referenceAgeMinutes": 164.00633333333334,
       "candles": {
         "D1": 154,
         "H4": 217,
@@ -8676,10 +8676,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-24T20:47:24.044Z",
+      "updatedAt": "2026-12-24T21:44:00.380Z",
       "referencePrice": 80.624,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 107.40073333333333,
+      "referenceAgeMinutes": 164.00633333333334,
       "candles": {
         "D1": 154,
         "H4": 219,
