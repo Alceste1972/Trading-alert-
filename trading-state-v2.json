@@ -1,22 +1,21 @@
 {
   "xauusd": {
-    "lastProcessed": 1798092000000,
+    "lastProcessed": 1798092600000,
     "active": {
-      "direction": "SHORT",
-      "score": 95,
-      "timestamp": 1797840600000,
-      "price": 3644.985,
-      "invalidation": 3651.915,
+      "direction": "LONG",
+      "score": 75,
+      "timestamp": 1798092600000,
+      "price": 3652.395,
+      "invalidation": 3647.01,
       "reasons": [
-        "Breakout ribassista M10",
-        "Accelerazione ribassista",
-        "Massimo e minimo decrescenti",
-        "Conferma H1 ribassista"
+        "Breakout rialzista M10",
+        "Massimo e minimo crescenti",
+        "Conferma H1 rialzista"
       ]
     }
   },
   "xagusd": {
-    "lastProcessed": 1798092000000,
+    "lastProcessed": 1798092600000,
     "active": {
       "direction": "SHORT",
       "score": 100,
