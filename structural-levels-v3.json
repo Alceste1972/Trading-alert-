@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "generatedAt": "2026-12-25T04:59:44.224Z",
+  "generatedAt": "2026-12-25T05:57:30.819Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -8,14 +8,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T04:59:44.224Z",
+      "updatedAt": "2026-12-25T05:57:30.819Z",
       "referencePrice": 3635.716,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 599.7370666666667,
+      "referenceAgeMinutes": 657.51365,
       "candles": {
         "D1": 154,
         "H4": 217,
-        "H1": 998
+        "H1": 997
       },
       "supports": [
         {
@@ -1719,21 +1719,21 @@
           "distance": 9.95615444110596
         },
         {
-          "price": 4005.0314999999996,
-          "min": 4003.171,
+          "price": 4005.651666666667,
+          "min": 4003.595,
           "max": 4008.215,
           "score": 28,
           "tf": [
             "H1"
           ],
           "touches": 2,
-          "reaction": 0.615182344473104,
+          "reaction": 0.6123556468461151,
           "lastTouch": "2026-10-29T18:00:00.000Z",
           "dates": [
-            "2026-10-26T07:00:00.000Z",
+            "2026-10-26T19:00:00.000Z",
             "2026-10-29T18:00:00.000Z"
           ],
-          "distance": 10.157985387197451
+          "distance": 10.17504300849316
         },
         {
           "price": 4013.9279411764705,
@@ -2297,14 +2297,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T04:59:44.224Z",
+      "updatedAt": "2026-12-25T05:57:30.819Z",
       "referencePrice": 3.1232,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 599.7370666666667,
+      "referenceAgeMinutes": 657.51365,
       "candles": {
         "D1": 154,
         "H4": 216,
-        "H1": 996
+        "H1": 995
       },
       "supports": [
         {
@@ -4856,14 +4856,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T04:59:44.224Z",
+      "updatedAt": "2026-12-25T05:57:30.819Z",
       "referencePrice": 27971.82,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 599.7370666666667,
+      "referenceAgeMinutes": 657.51365,
       "candles": {
         "D1": 154,
         "H4": 215,
-        "H1": 995
+        "H1": 994
       },
       "supports": [
         {
@@ -6883,14 +6883,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T04:59:44.224Z",
+      "updatedAt": "2026-12-25T05:57:30.819Z",
       "referencePrice": 7425.606,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 599.7370666666667,
+      "referenceAgeMinutes": 657.51365,
       "candles": {
         "D1": 154,
         "H4": 215,
-        "H1": 995
+        "H1": 994
       },
       "supports": [
         {
@@ -8712,14 +8712,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T04:59:44.224Z",
+      "updatedAt": "2026-12-25T05:57:30.819Z",
       "referencePrice": 80.624,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 599.7370666666667,
+      "referenceAgeMinutes": 657.51365,
       "candles": {
         "D1": 154,
         "H4": 217,
-        "H1": 998
+        "H1": 997
       },
       "supports": [
         {
@@ -11313,9 +11313,9 @@
           "distance": 25.77396308791427
         },
         {
-          "price": 101.634,
+          "price": 101.584,
           "min": 101.584,
-          "max": 101.684,
+          "max": 101.584,
           "score": 26,
           "tf": [
             "H1"
@@ -11324,9 +11324,9 @@
           "reaction": 1.2600409513309194,
           "lastTouch": "2026-10-26T10:00:00.000Z",
           "dates": [
-            "2026-10-26T07:00:00.000Z"
+            "2026-10-26T10:00:00.000Z"
           ],
-          "distance": 26.05923794403652
+          "distance": 25.997221670966475
         },
         {
           "price": 101.9605,
