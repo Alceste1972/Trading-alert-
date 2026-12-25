@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "generatedAt": "2026-12-25T19:46:27.825Z",
+  "generatedAt": "2026-12-25T20:43:49.065Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -8,14 +8,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T19:46:27.825Z",
+      "updatedAt": "2026-12-25T20:43:49.065Z",
       "referencePrice": 3635.716,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1486.46375,
+      "referenceAgeMinutes": 1543.81775,
       "candles": {
         "D1": 154,
         "H4": 214,
-        "H1": 983
+        "H1": 982
       },
       "supports": [
         {
@@ -2297,14 +2297,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T19:46:27.825Z",
+      "updatedAt": "2026-12-25T20:43:49.065Z",
       "referencePrice": 3.1232,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1486.46375,
+      "referenceAgeMinutes": 1543.81775,
       "candles": {
         "D1": 154,
         "H4": 213,
-        "H1": 981
+        "H1": 980
       },
       "supports": [
         {
@@ -4853,14 +4853,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T19:46:27.825Z",
+      "updatedAt": "2026-12-25T20:43:49.065Z",
       "referencePrice": 27971.82,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1486.46375,
+      "referenceAgeMinutes": 1543.81775,
       "candles": {
         "D1": 154,
         "H4": 212,
-        "H1": 980
+        "H1": 979
       },
       "supports": [
         {
@@ -6593,21 +6593,20 @@
           "distance": 4.34727164696469
         },
         {
-          "price": 29252.964500000002,
-          "min": 29251.742,
+          "price": 29254.187,
+          "min": 29254.187,
           "max": 29254.187,
-          "score": 29,
+          "score": 25,
           "tf": [
             "H1"
           ],
-          "touches": 2,
-          "reaction": 0.754788474966312,
+          "touches": 1,
+          "reaction": 0.9180087623012626,
           "lastTouch": "2026-10-29T13:00:00.000Z",
           "dates": [
-            "2026-10-26T23:00:00.000Z",
             "2026-10-29T13:00:00.000Z"
           ],
-          "distance": 4.580125640734146
+          "distance": 4.58449611072859
         },
         {
           "price": 29332.147545454547,
@@ -6874,14 +6873,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T19:46:27.825Z",
+      "updatedAt": "2026-12-25T20:43:49.065Z",
       "referencePrice": 7425.606,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1486.46375,
+      "referenceAgeMinutes": 1543.81775,
       "candles": {
         "D1": 154,
         "H4": 212,
-        "H1": 980
+        "H1": 979
       },
       "supports": [
         {
@@ -8497,7 +8496,7 @@
           "distance": 3.1406166784613028
         },
         {
-          "price": 7669.981333333333,
+          "price": 7671.404999999999,
           "min": 7666.316,
           "max": 7676.494,
           "score": 28,
@@ -8508,10 +8507,10 @@
           "reaction": 0.568800352630439,
           "lastTouch": "2026-11-05T01:00:00.000Z",
           "dates": [
-            "2026-10-26T23:00:00.000Z",
+            "2026-10-27T14:00:00.000Z",
             "2026-11-05T01:00:00.000Z"
           ],
-          "distance": 3.290981683290676
+          "distance": 3.310154080353833
         },
         {
           "price": 7686.7735,
@@ -8702,14 +8701,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T19:46:27.825Z",
+      "updatedAt": "2026-12-25T20:43:49.065Z",
       "referencePrice": 80.624,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1486.46375,
+      "referenceAgeMinutes": 1543.81775,
       "candles": {
         "D1": 154,
         "H4": 214,
-        "H1": 983
+        "H1": 982
       },
       "supports": [
         {
