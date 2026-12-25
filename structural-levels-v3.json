@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "generatedAt": "2026-12-25T16:48:50.213Z",
+  "generatedAt": "2026-12-25T17:43:59.978Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -8,14 +8,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T16:48:50.213Z",
+      "updatedAt": "2026-12-25T17:43:59.978Z",
       "referencePrice": 3635.716,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1308.8368833333334,
+      "referenceAgeMinutes": 1363.9996333333333,
       "candles": {
         "D1": 154,
         "H4": 214,
-        "H1": 986
+        "H1": 985
       },
       "supports": [
         {
@@ -1719,9 +1719,9 @@
           "distance": 9.95615444110596
         },
         {
-          "price": 4005.651666666667,
+          "price": 4004.3700000000003,
           "min": 4003.595,
-          "max": 4008.215,
+          "max": 4005.145,
           "score": 28,
           "tf": [
             "H1"
@@ -1730,10 +1730,10 @@
           "reaction": 0.6123556468461151,
           "lastTouch": "2026-10-29T18:00:00.000Z",
           "dates": [
-            "2026-10-26T19:00:00.000Z",
+            "2026-10-27T01:00:00.000Z",
             "2026-10-29T18:00:00.000Z"
           ],
-          "distance": 10.17504300849316
+          "distance": 10.139790896758726
         },
         {
           "price": 4013.9279411764705,
@@ -2297,14 +2297,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T16:48:50.213Z",
+      "updatedAt": "2026-12-25T17:43:59.978Z",
       "referencePrice": 3.1232,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1308.8368833333334,
+      "referenceAgeMinutes": 1363.9996333333333,
       "candles": {
         "D1": 154,
         "H4": 213,
-        "H1": 984
+        "H1": 983
       },
       "supports": [
         {
@@ -4853,14 +4853,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T16:48:50.213Z",
+      "updatedAt": "2026-12-25T17:43:59.978Z",
       "referencePrice": 27971.82,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1308.8368833333334,
+      "referenceAgeMinutes": 1363.9996333333333,
       "candles": {
         "D1": 154,
         "H4": 212,
-        "H1": 983
+        "H1": 982
       },
       "supports": [
         {
@@ -6593,9 +6593,9 @@
           "distance": 4.34727164696469
         },
         {
-          "price": 29256.13133333334,
+          "price": 29252.964500000002,
           "min": 29251.742,
-          "max": 29262.465,
+          "max": 29254.187,
           "score": 29,
           "tf": [
             "H1"
@@ -6604,10 +6604,10 @@
           "reaction": 0.754788474966312,
           "lastTouch": "2026-10-29T13:00:00.000Z",
           "dates": [
-            "2026-10-26T19:00:00.000Z",
+            "2026-10-26T23:00:00.000Z",
             "2026-10-29T13:00:00.000Z"
           ],
-          "distance": 4.591447154076276
+          "distance": 4.580125640734146
         },
         {
           "price": 29332.147545454547,
@@ -6874,14 +6874,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T16:48:50.213Z",
+      "updatedAt": "2026-12-25T17:43:59.978Z",
       "referencePrice": 7425.606,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1308.8368833333334,
+      "referenceAgeMinutes": 1363.9996333333333,
       "candles": {
         "D1": 154,
         "H4": 212,
-        "H1": 983
+        "H1": 982
       },
       "supports": [
         {
@@ -8497,7 +8497,7 @@
           "distance": 3.1406166784613028
         },
         {
-          "price": 7669.55,
+          "price": 7669.981333333333,
           "min": 7666.316,
           "max": 7676.494,
           "score": 28,
@@ -8508,10 +8508,10 @@
           "reaction": 0.568800352630439,
           "lastTouch": "2026-11-05T01:00:00.000Z",
           "dates": [
-            "2026-10-26T19:00:00.000Z",
+            "2026-10-26T23:00:00.000Z",
             "2026-11-05T01:00:00.000Z"
           ],
-          "distance": 3.285172954234313
+          "distance": 3.290981683290676
         },
         {
           "price": 7686.7735,
@@ -8702,14 +8702,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T16:48:50.213Z",
+      "updatedAt": "2026-12-25T17:43:59.978Z",
       "referencePrice": 80.624,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1308.8368833333334,
+      "referenceAgeMinutes": 1363.9996333333333,
       "candles": {
         "D1": 154,
         "H4": 214,
-        "H1": 986
+        "H1": 985
       },
       "supports": [
         {
