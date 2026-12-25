@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "generatedAt": "2026-12-25T20:43:49.065Z",
+  "generatedAt": "2026-12-25T21:41:55.378Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -8,10 +8,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T20:43:49.065Z",
+      "updatedAt": "2026-12-25T21:41:55.378Z",
       "referencePrice": 3635.716,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1543.81775,
+      "referenceAgeMinutes": 1601.9229666666668,
       "candles": {
         "D1": 154,
         "H4": 214,
@@ -2297,10 +2297,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T20:43:49.065Z",
+      "updatedAt": "2026-12-25T21:41:55.378Z",
       "referencePrice": 3.1232,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1543.81775,
+      "referenceAgeMinutes": 1601.9229666666668,
       "candles": {
         "D1": 154,
         "H4": 213,
@@ -4853,10 +4853,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T20:43:49.065Z",
+      "updatedAt": "2026-12-25T21:41:55.378Z",
       "referencePrice": 27971.82,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1543.81775,
+      "referenceAgeMinutes": 1601.9229666666668,
       "candles": {
         "D1": 154,
         "H4": 212,
@@ -6873,10 +6873,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T20:43:49.065Z",
+      "updatedAt": "2026-12-25T21:41:55.378Z",
       "referencePrice": 7425.606,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1543.81775,
+      "referenceAgeMinutes": 1601.9229666666668,
       "candles": {
         "D1": 154,
         "H4": 212,
@@ -8701,10 +8701,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T20:43:49.065Z",
+      "updatedAt": "2026-12-25T21:41:55.378Z",
       "referencePrice": 80.624,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1543.81775,
+      "referenceAgeMinutes": 1601.9229666666668,
       "candles": {
         "D1": 154,
         "H4": 214,
