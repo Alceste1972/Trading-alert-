@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "generatedAt": "2026-12-25T18:51:19.527Z",
+  "generatedAt": "2026-12-25T19:46:27.825Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -8,14 +8,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T18:51:19.527Z",
+      "updatedAt": "2026-12-25T19:46:27.825Z",
       "referencePrice": 3635.716,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1431.32545,
+      "referenceAgeMinutes": 1486.46375,
       "candles": {
         "D1": 154,
         "H4": 214,
-        "H1": 984
+        "H1": 983
       },
       "supports": [
         {
@@ -2297,14 +2297,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T18:51:19.527Z",
+      "updatedAt": "2026-12-25T19:46:27.825Z",
       "referencePrice": 3.1232,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1431.32545,
+      "referenceAgeMinutes": 1486.46375,
       "candles": {
         "D1": 154,
         "H4": 213,
-        "H1": 982
+        "H1": 981
       },
       "supports": [
         {
@@ -4853,14 +4853,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T18:51:19.527Z",
+      "updatedAt": "2026-12-25T19:46:27.825Z",
       "referencePrice": 27971.82,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1431.32545,
+      "referenceAgeMinutes": 1486.46375,
       "candles": {
         "D1": 154,
         "H4": 212,
-        "H1": 981
+        "H1": 980
       },
       "supports": [
         {
@@ -6874,14 +6874,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T18:51:19.527Z",
+      "updatedAt": "2026-12-25T19:46:27.825Z",
       "referencePrice": 7425.606,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1431.32545,
+      "referenceAgeMinutes": 1486.46375,
       "candles": {
         "D1": 154,
         "H4": 212,
-        "H1": 981
+        "H1": 980
       },
       "supports": [
         {
@@ -8702,14 +8702,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-25T18:51:19.527Z",
+      "updatedAt": "2026-12-25T19:46:27.825Z",
       "referencePrice": 80.624,
       "referenceTime": "2026-12-24T19:00:00.000Z",
-      "referenceAgeMinutes": 1431.32545,
+      "referenceAgeMinutes": 1486.46375,
       "candles": {
         "D1": 154,
         "H4": 214,
-        "H1": 984
+        "H1": 983
       },
       "supports": [
         {
