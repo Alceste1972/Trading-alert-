@@ -1,7 +1,7 @@
 {
   "version": "3.1",
   "engineVersion": "3.3",
-  "generatedAt": "2026-12-28T22:48:27.903Z",
+  "generatedAt": "2026-12-28T23:47:22.200Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -9,14 +9,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-28T22:48:27.903Z",
+      "updatedAt": "2026-12-28T23:47:22.200Z",
       "referencePrice": 3593.115,
       "referenceTime": "2026-12-28T22:00:00.000Z",
-      "referenceAgeMinutes": 48.46505,
+      "referenceAgeMinutes": 107.37,
       "candles": {
         "D1": 152,
         "H4": 204,
-        "H1": 935,
+        "H1": 934,
         "M10": 0
       },
       "manualLevels": [
@@ -2234,15 +2234,15 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-28T22:48:27.903Z",
+      "updatedAt": "2026-12-28T23:47:22.200Z",
       "referencePrice": 2.7443,
       "referenceTime": "2026-12-28T22:00:00.000Z",
-      "referenceAgeMinutes": 48.46505,
+      "referenceAgeMinutes": 107.37,
       "candles": {
         "D1": 152,
         "H4": 203,
-        "H1": 933,
-        "M10": 526
+        "H1": 932,
+        "M10": 525
       },
       "manualLevels": [
         3.25,
@@ -3269,7 +3269,7 @@
           "distance": 5.225376234376715
         },
         {
-          "price": 2.9039,
+          "price": 2.9045500000000004,
           "min": 2.9011,
           "max": 2.9064,
           "score": 67,
@@ -3282,10 +3282,10 @@
           "lastTouch": "2026-11-04T01:00:00.000Z",
           "dates": [
             "2026-10-02T00:00:00.000Z",
-            "2026-10-30T01:00:00.000Z",
+            "2026-10-30T17:00:00.000Z",
             "2026-11-04T01:00:00.000Z"
           ],
-          "distance": 5.815690704369063
+          "distance": 5.839376161498395
         },
         {
           "price": 2.918935135135135,
@@ -4818,10 +4818,170 @@
               "operationalSignal": false
             }
           ]
+        },
+        {
+          "timeframe": "M10",
+          "direction": "LONG",
+          "source": "Dukascopy BID",
+          "anchorStart": 2.7341,
+          "anchorEnd": 2.7734,
+          "startTime": "2026-12-28T18:30:00.000Z",
+          "endTime": "2026-12-28T19:20:00.000Z",
+          "confirmedAt": "2026-12-28T19:50:00.000Z",
+          "referenceTime": "2026-12-28T23:40:00.000Z",
+          "impulsePercent": 1.4374017043999812,
+          "atr": 0.00862857142857143,
+          "levels": [
+            {
+              "ratio": 0.236,
+              "percent": 23.599999999999998,
+              "price": 2.7641252,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.2179785488732508,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.382,
+              "percent": 38.2,
+              "price": 2.7583874,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.01041913111986872,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.5,
+              "percent": 50,
+              "price": 2.75375,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.1579664094416732,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.618,
+              "percent": 61.8,
+              "price": 2.7491126,
+              "priority": "PRIMARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.3269200395793206,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.786,
+              "percent": 78.60000000000001,
+              "price": 2.7425102000000003,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.5684500280071838,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            }
+          ]
+        },
+        {
+          "timeframe": "M10",
+          "direction": "SHORT",
+          "source": "Dukascopy BID",
+          "anchorStart": 2.7734,
+          "anchorEnd": 2.7351,
+          "startTime": "2026-12-28T19:20:00.000Z",
+          "endTime": "2026-12-28T21:20:00.000Z",
+          "confirmedAt": "2026-12-28T21:50:00.000Z",
+          "referenceTime": "2026-12-28T23:40:00.000Z",
+          "impulsePercent": 1.3809764188360858,
+          "atr": 0.00862857142857143,
+          "levels": [
+            {
+              "ratio": 0.236,
+              "percent": 23.599999999999998,
+              "price": 2.7441388,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.5087643525903365,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.382,
+              "percent": 38.2,
+              "price": 2.7497306,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.3043716355340521,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.5,
+              "percent": 50,
+              "price": 2.75425,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.13978397022784253,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.618,
+              "percent": 61.8,
+              "price": 2.7587694000000003,
+              "priority": "PRIMARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.02426444196459632,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.786,
+              "percent": 78.60000000000001,
+              "price": 2.7652038,
+              "priority": "SECONDARY",
+              "tolerance": 0.0021571428571428575,
+              "distancePercent": 0.25689969035916566,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            }
+          ]
         }
       ],
       "fibStatus": "PARTIAL",
-      "fibError": "Dati M10 obsoleti",
+      "fibError": null,
       "fibDiagnostics": {
         "D1": {
           "timeframe": "D1",
@@ -4857,8 +5017,19 @@
         },
         "M10": {
           "timeframe": "M10",
-          "status": "UNAVAILABLE",
-          "error": "Dati M10 obsoleti"
+          "candles": 144,
+          "status": "OK",
+          "swings": 23,
+          "candidates": 2,
+          "rejectedDirection": 0,
+          "rejectedATR": 0,
+          "rejectedDuration": 0,
+          "rejectedInvalidation": 0,
+          "validImpulses": 2,
+          "atr": 0.00862857142857143,
+          "minimumImpulse": 0.01725714285714286,
+          "referencePrice": 2.7581,
+          "referenceTime": "2026-12-28T23:40:00.000Z"
         }
       }
     },
@@ -4867,14 +5038,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-28T22:48:27.903Z",
+      "updatedAt": "2026-12-28T23:47:22.200Z",
       "referencePrice": 27933.776,
       "referenceTime": "2026-12-28T22:00:00.000Z",
-      "referenceAgeMinutes": 48.46505,
+      "referenceAgeMinutes": 107.37,
       "candles": {
         "D1": 151,
         "H4": 199,
-        "H1": 922,
+        "H1": 921,
         "M10": 0
       },
       "manualLevels": [
@@ -6490,23 +6661,22 @@
           "distance": 2.3768928090619594
         },
         {
-          "price": 28678.9602,
+          "price": 28679.395000000004,
           "min": 28665.742,
           "max": 28697.708,
-          "score": 59,
+          "score": 62,
           "tf": [
             "H1",
             "D1"
           ],
-          "touches": 3,
-          "reaction": 0.8299200260722599,
+          "touches": 2,
+          "reaction": 2.3504225383882282,
           "lastTouch": "2026-11-02T09:00:00.000Z",
           "dates": [
             "2026-07-08T00:00:00.000Z",
-            "2026-10-30T01:00:00.000Z",
             "2026-11-02T05:00:00.000Z"
           ],
-          "distance": 2.6676815909170304
+          "distance": 2.6692381294959993
         },
         {
           "price": 28744.281470588234,
@@ -6791,14 +6961,14 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-28T22:48:27.903Z",
+      "updatedAt": "2026-12-28T23:47:22.200Z",
       "referencePrice": 7420.379,
       "referenceTime": "2026-12-28T22:00:00.000Z",
-      "referenceAgeMinutes": 48.46505,
+      "referenceAgeMinutes": 107.37,
       "candles": {
         "D1": 151,
         "H4": 199,
-        "H1": 922,
+        "H1": 921,
         "M10": 0
       },
       "manualLevels": [
@@ -8336,25 +8506,24 @@
           "distance": 2.5366334816835945
         },
         {
-          "price": 7628.623666666666,
+          "price": 7627.787799999999,
           "min": 7622.476,
-          "max": 7632.803,
-          "score": 63,
+          "max": 7631.905,
+          "score": 65,
           "tf": [
             "H1",
             "D1"
           ],
-          "touches": 5,
-          "reaction": 0.6292942552040446,
+          "touches": 4,
+          "reaction": 0.9251180559460455,
           "lastTouch": "2026-11-13T00:00:00.000Z",
           "dates": [
             "2026-10-16T00:00:00.000Z",
-            "2026-10-30T01:00:00.000Z",
             "2026-11-02T05:00:00.000Z",
             "2026-11-04T13:00:00.000Z",
             "2026-11-13T00:00:00.000Z"
           ],
-          "distance": 2.8063885505937973
+          "distance": 2.795124076546484
         },
         {
           "price": 7644.238823529411,
@@ -8563,14 +8732,14 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-28T22:48:27.903Z",
+      "updatedAt": "2026-12-28T23:47:22.200Z",
       "referencePrice": 80.094,
       "referenceTime": "2026-12-28T22:00:00.000Z",
-      "referenceAgeMinutes": 48.46505,
+      "referenceAgeMinutes": 107.37,
       "candles": {
         "D1": 152,
         "H4": 204,
-        "H1": 935,
+        "H1": 934,
         "M10": 0
       },
       "manualLevels": [
@@ -9149,7 +9318,7 @@
           "distance": 30.4279971034035
         },
         {
-          "price": 104.95675000000001,
+          "price": 104.95529411764707,
           "min": 104.95,
           "max": 104.965,
           "score": 85,
@@ -9164,7 +9333,7 @@
           "dates": [
             "2026-10-30T00:00:00.000Z"
           ],
-          "distance": 31.041963193247962
+          "distance": 31.040145476124405
         }
       ],
       "activeZones": [
@@ -11120,20 +11289,20 @@
           "distance": 26.53881689015407
         },
         {
-          "price": 102.43250000000002,
-          "min": 102.415,
+          "price": 102.45,
+          "min": 102.45,
           "max": 102.45,
-          "score": 31,
+          "score": 30,
           "tf": [
             "H1"
           ],
           "touches": 1,
-          "reaction": 2.153004930918321,
+          "reaction": 2.0156173743289387,
           "lastTouch": "2026-10-30T06:00:00.000Z",
           "dates": [
-            "2026-10-30T01:00:00.000Z"
+            "2026-10-30T06:00:00.000Z"
           ],
-          "distance": 27.890353834244795
+          "distance": 27.912203161285504
         },
         {
           "price": 103.266,
@@ -11186,7 +11355,7 @@
           "distance": 30.4279971034035
         },
         {
-          "price": 104.95675000000001,
+          "price": 104.95529411764707,
           "min": 104.95,
           "max": 104.965,
           "score": 85,
@@ -11201,7 +11370,7 @@
           "dates": [
             "2026-10-30T00:00:00.000Z"
           ],
-          "distance": 31.041963193247962
+          "distance": 31.040145476124405
         },
         {
           "price": 106.7,
