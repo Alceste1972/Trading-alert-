@@ -1,3 +1,4 @@
+
 name: Trading Structural V3
 
 on:
@@ -27,7 +28,7 @@ jobs:
 
       - run: npm install --no-save dukascopy-node
 
-      - name: Motore Structural V3
+      - name: Motore Structural V3.2
         run: |
           node --input-type=module <<'JS'
           import { getRealTimeRates } from 'dukascopy-node';
@@ -36,8 +37,15 @@ jobs:
           const CUT = Date.now();
           const DAY = 86400000;
           const HOUR = 3600000;
+          const M5 = 300000;
+          const M10 = 600000;
           const FILE = 'structural-levels-v3.json';
           const MIN_SCORE = 70;
+          const MAX_REFERENCE_AGE = 180 * 60000;
+
+          const FIB_RATIOS = [
+            0.236, 0.382, 0.5, 0.618, 0.786
+          ];
 
           const instruments = [
             ['ORO','xauusd',2],
@@ -47,19 +55,36 @@ jobs:
             ['WTI','lightcmdusd',3]
           ];
 
-          const previous = fs.existsSync(FILE)
-            ? JSON.parse(fs.readFileSync(FILE,'utf8'))
-            : {};
+          const manual = {
+            xauusd:[3590,3605,3616,3628,3687,3691,3705,3720],
+            gascmdusd:[3.25,3.35,3.382,3.557,3.611],
+            usatechidxusd:[27364,28000,28150,28886],
+            usa500idxusd:[7200,7240,7355,7425,7475],
+            lightcmdusd:[83,85,87.46]
+          };
+
+          let previous = {};
+
+          try {
+            if(fs.existsSync(FILE)) {
+              previous=JSON.parse(
+                fs.readFileSync(FILE,'utf8')
+              );
+            }
+          } catch(e) {
+            console.error('Archivio precedente non valido');
+          }
 
           const output = {
             version:'3.1',
+            engineVersion:'3.2',
             generatedAt:new Date(CUT).toISOString(),
             minimumScore:MIN_SCORE,
             instruments:{}
           };
 
           async function load(symbol,tf,days,ms) {
-            const data = await getRealTimeRates({
+            const data=await getRealTimeRates({
               instrument:symbol,
               timeframe:tf,
               format:'json',
@@ -83,15 +108,14 @@ jobs:
               .sort((a,b)=>a.timestamp-b.timestamp);
           }
 
-          function aggregateH4(rows) {
-            const groups = new Map();
+          function aggregate(rows,step,base) {
+            const groups=new Map();
+            const count=step/base;
 
             for(const r of rows) {
-              const t=Math.floor(
-                r.timestamp/(4*HOUR)
-              )*(4*HOUR);
+              const t=Math.floor(r.timestamp/step)*step;
 
-              if(t+4*HOUR>CUT) continue;
+              if(t+step>CUT) continue;
 
               if(!groups.has(t)) groups.set(t,[]);
               groups.get(t).push(r);
@@ -99,9 +123,9 @@ jobs:
 
             return [...groups.entries()]
               .filter(([t,g])=>
-                g.length===4 &&
+                g.length===count &&
                 g.every((r,i)=>
-                  r.timestamp===t+i*HOUR
+                  r.timestamp===t+i*base
                 )
               )
               .map(([timestamp,g])=>({
@@ -273,6 +297,218 @@ jobs:
             });
           }
 
+          function atr(rows,period=14) {
+            const r=rows.slice(-(period+1));
+
+            if(r.length<period+1) return 0;
+
+            const tr=r.slice(1).map((x,i)=>
+              Math.max(
+                x.high-x.low,
+                Math.abs(x.high-r[i].close),
+                Math.abs(x.low-r[i].close)
+              )
+            );
+
+            return tr.reduce((a,b)=>a+b,0)/period;
+          }
+
+          function swingPoints(rows,ms) {
+            const out=[];
+
+            for(let i=2;i<rows.length-2;i++) {
+              const c=rows[i];
+
+              const n=[
+                rows[i-2],rows[i-1],
+                rows[i+1],rows[i+2]
+              ];
+
+              const low=n.every(x=>c.low<x.low);
+              const high=n.every(x=>c.high>x.high);
+
+              if(low && high) continue;
+
+              if(low || high) {
+                out.push({
+                  i,
+                  type:low?'LOW':'HIGH',
+                  price:low?c.low:c.high,
+                  timestamp:c.timestamp,
+                  confirmedAt:
+                    rows[i+2].timestamp+ms
+                });
+              }
+            }
+
+            const clean=[];
+
+            for(const p of out) {
+              const last=clean.at(-1);
+
+              if(last && last.type===p.type) {
+                const better=p.type==='HIGH'
+                  ? p.price>last.price
+                  : p.price<last.price;
+
+                if(better) clean[clean.length-1]=p;
+              } else {
+                clean.push(p);
+              }
+            }
+
+            return clean;
+          }
+
+          function fibAnalysis(
+            rows,tf,ms,zones,manualLevels
+          ) {
+            const lookback={
+              M10:144,
+              H1:120,
+              D1:90
+            }[tf];
+
+            const r=rows.slice(-lookback);
+
+            if(r.length<30) return [];
+
+            const volatility=atr(r);
+
+            if(!(volatility>0)) return [];
+
+            const swings=swingPoints(r,ms);
+            const price=r.at(-1).close;
+            const results=[];
+
+            for(const direction of ['LONG','SHORT']) {
+              let selected=null;
+
+              for(let i=swings.length-1;i>=1;i--) {
+                const a=swings[i-1];
+                const b=swings[i];
+
+                const valid=direction==='LONG'
+                  ? a.type==='LOW' && b.type==='HIGH'
+                  : a.type==='HIGH' && b.type==='LOW';
+
+                if(!valid) continue;
+
+                if(direction==='LONG' &&
+                   b.price<=a.price) continue;
+
+                if(direction==='SHORT' &&
+                   b.price>=a.price) continue;
+
+                const range=Math.abs(
+                  b.price-a.price
+                );
+
+                if(range<2*volatility) continue;
+                if(b.i-a.i<3) continue;
+
+                const later=r.slice(b.i+1);
+
+                const invalid=direction==='LONG'
+                  ? later.some(x=>
+                      x.low<=a.price ||
+                      x.high>b.price
+                    )
+                  : later.some(x=>
+                      x.high>=a.price ||
+                      x.low<b.price
+                    );
+
+                if(invalid) continue;
+
+                selected={a,b,range};
+                break;
+              }
+
+              if(!selected) continue;
+
+              const {a,b,range}=selected;
+
+              const tolerance=Math.max(
+                0.001,
+                Math.min(
+                  volatility*0.25,
+                  price*0.003
+                )
+              );
+
+              const levels=FIB_RATIOS.map(ratio=>{
+                const level=direction==='LONG'
+                  ? b.price-range*ratio
+                  : b.price+range*ratio;
+
+                const structuralMatches=zones
+                  .filter(z=>
+                    z.score>=MIN_SCORE &&
+                    level>=z.min-tolerance &&
+                    level<=z.max+tolerance
+                  )
+                  .map(z=>({
+                    price:z.price,
+                    min:z.min,
+                    max:z.max,
+                    score:z.score,
+                    tf:z.tf
+                  }));
+
+                const manualMatches=manualLevels
+                  .filter(x=>
+                    Math.abs(x-level)<=tolerance
+                  );
+
+                return {
+                  ratio,
+                  percent:ratio*100,
+                  price:level,
+                  priority:ratio===0.618
+                    ? 'PRIMARY'
+                    : 'SECONDARY',
+                  tolerance,
+                  distancePercent:
+                    Math.abs(price-level)/level*100,
+                  structuralMatches,
+                  manualMatches,
+                  confluence:
+                    structuralMatches.length>0 ||
+                    manualMatches.length>0,
+                  status:'WATCH_ONLY',
+                  operationalSignal:false
+                };
+              });
+
+              results.push({
+                timeframe:tf,
+                direction,
+                source:'Dukascopy BID',
+                anchorStart:a.price,
+                anchorEnd:b.price,
+                startTime:new Date(
+                  a.timestamp
+                ).toISOString(),
+                endTime:new Date(
+                  b.timestamp
+                ).toISOString(),
+                confirmedAt:new Date(
+                  b.confirmedAt
+                ).toISOString(),
+                referenceTime:new Date(
+                  r.at(-1).timestamp+ms
+                ).toISOString(),
+                impulsePercent:
+                  range/a.price*100,
+                atr:volatility,
+                levels
+              });
+            }
+
+            return results;
+          }
+
           for(const [name,symbol,digits]
             of instruments) {
 
@@ -292,7 +528,9 @@ jobs:
                 );
               }
 
-              const h4=aggregateH4(hourly);
+              const h4=aggregate(
+                hourly,4*HOUR,HOUR
+              );
 
               if(h4.length<100) {
                 throw new Error(
@@ -303,6 +541,13 @@ jobs:
               const price=hourly.at(-1).close;
               const referenceTime=
                 hourly.at(-1).timestamp+HOUR;
+
+              if(CUT-referenceTime>
+                MAX_REFERENCE_AGE) {
+                throw new Error(
+                  'Riferimento H1 obsoleto'
+                );
+              }
 
               const points=[
                 ...pivots(daily,'D1',30),
@@ -347,6 +592,68 @@ jobs:
                 a.distance-b.distance
               ).slice(0,10);
 
+              let fibonacci=[];
+              let fibStatus='NOT_ENABLED';
+              let fibError=null;
+              let m10Count=0;
+
+              if(symbol==='gascmdusd') {
+                fibonacci=[
+                  ...fibAnalysis(
+                    daily,'D1',DAY,
+                    qualified,manual[symbol]
+                  ),
+                  ...fibAnalysis(
+                    hourly,'H1',HOUR,
+                    qualified,manual[symbol]
+                  )
+                ];
+
+                fibStatus='PARTIAL';
+
+                try {
+                  const m5=await load(
+                    symbol,'m5',7,M5
+                  );
+
+                  const m10=aggregate(
+                    m5,M10,M5
+                  );
+
+                  m10Count=m10.length;
+
+                  if(m10.length<144) {
+                    throw new Error(
+                      'Storico M10 insufficiente'
+                    );
+                  }
+
+                  const lastEnd=
+                    m10.at(-1).timestamp+M10;
+
+                  if(CUT-lastEnd>12*60000) {
+                    throw new Error(
+                      'Dati M10 obsoleti'
+                    );
+                  }
+
+                  fibonacci.push(
+                    ...fibAnalysis(
+                      m10,'M10',M10,
+                      qualified,manual[symbol]
+                    )
+                  );
+
+                  fibStatus='OK';
+
+                } catch(e) {
+                  fibError=e.message;
+                  console.error(
+                    'GAS FIB M10:',e.message
+                  );
+                }
+              }
+
               output.instruments[symbol]={
                 name,
                 digits,
@@ -362,21 +669,27 @@ jobs:
                 candles:{
                   D1:daily.length,
                   H4:h4.length,
-                  H1:hourly.length
+                  H1:hourly.length,
+                  M10:m10Count
                 },
+                manualLevels:manual[symbol],
                 supports,
                 resistances,
                 activeZones,
                 strongest,
-                allZones:zones
+                allZones:zones,
+                fibonacci,
+                fibStatus,
+                fibError
               };
 
               const fmt=z=>
                 z.price.toFixed(digits)+
                 ' ['+z.score+'/100]';
 
-              console.log(name,
-                price.toFixed(digits)
+              console.log('\n================================');
+              console.log(
+                name,price.toFixed(digits)
               );
 
               console.log(
@@ -398,6 +711,47 @@ jobs:
                 'Livelli qualificati:',
                 qualified.length
               );
+
+              if(symbol==='gascmdusd') {
+                console.log(
+                  'FIBONACCI GAS:',fibStatus
+                );
+
+                console.log(
+                  'CANDELE M10:',m10Count
+                );
+
+                for(const f of fibonacci) {
+                  console.log(
+                    '\nFIB',
+                    f.timeframe,
+                    f.direction,
+                    f.anchorStart.toFixed(3),
+                    '->',
+                    f.anchorEnd.toFixed(3)
+                  );
+
+                  for(const l of f.levels) {
+                    console.log(
+                      l.percent.toFixed(1)+'%',
+                      l.price.toFixed(4),
+                      l.priority==='PRIMARY'
+                        ? 'PRIORITA 61.8'
+                        : '',
+                      l.confluence
+                        ? 'CONFLUENZA'
+                        : 'NO CONFLUENZA',
+                      'WATCH ONLY'
+                    );
+                  }
+                }
+
+                if(!fibonacci.length) {
+                  console.log(
+                    'NESSUN IMPULSO FIB QUALIFICATO'
+                  );
+                }
+              }
 
             } catch(e) {
               console.error(name,e.message);
@@ -422,7 +776,7 @@ jobs:
           ).filter(x=>x.status==='OK').length;
 
           console.log(
-            'STRUCTURAL V3:',
+            '\nSTRUCTURAL V3.2:',
             successful+'/'+instruments.length,
             'strumenti aggiornati'
           );
@@ -444,13 +798,15 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Update structural levels V3"
+          git commit -m "Update structural levels V3.2"
 
           for attempt in 1 2 3; do
             git pull --rebase origin main || exit 1
+
             if git push origin HEAD:main; then
               exit 0
             fi
+
             sleep 5
           done
 
