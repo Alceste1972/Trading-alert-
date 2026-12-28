@@ -1,7 +1,7 @@
 {
   "xauusd": {
-    "price": 3606.4995,
-    "timestamp": 1798425063210,
+    "price": 3602.4535,
+    "timestamp": 1798425336939,
     "zones": [
       {
         "price": 3426.4050000000007,
@@ -127,7 +127,7 @@
         "min": 3590,
         "max": 3590,
         "manual": true,
-        "locked": false
+        "locked": true
       },
       {
         "price": 3605,
@@ -148,7 +148,7 @@
         "min": 3628,
         "max": 3628,
         "manual": true,
-        "locked": true
+        "locked": false
       },
       {
         "price": 3691,
