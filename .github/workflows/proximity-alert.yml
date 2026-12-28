@@ -1,591 +1,138 @@
-name: Trading Proximity V3
-
+name: Trading Proximity V3.1
 on:
   workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
   group: trading-proximity-v1
   cancel-in-progress: false
-
 jobs:
   proximity:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
       - run: npm install --no-save dukascopy-node
-
-      - name: Motore Proximity V2
+      - name: Motore Proximity V3.1
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           node --input-type=module <<'JS'
-          import { getRealTimeRates } from 'dukascopy-node';
+          import {getRealTimeRates} from 'dukascopy-node';
           import fs from 'node:fs';
-
-          const FILE = 'proximity-state-v1.json';
-          const STRUCTURAL = 'structural-levels-v3.json';
-
-          const MIN_SCORE = 70;
-          const MAX_AGE = 5 * 60000;
-          const MAX_STRUCT_AGE = 120 * 60000;
-          const MAX_REFERENCE_AGE = 180 * 60000;
-          const MAX_GAP = 15 * 60000;
-          const RESET_MARGIN = 0.30;
-
-          const instruments = [
-            {
-              name:'ORO',
-              symbol:'xauusd',
-              threshold:0.40,
-              enabled:true,
-              digits:2,
-              tolerance:0.0015,
-              levels:[3590,3605,3616,3628,3687,3691,3705,3720]
-            },
-            {
-              name:'GAS',
-              symbol:'gascmdusd',
-              threshold:0.75,
-              enabled:false,
-              digits:3,
-              tolerance:0.003,
-              levels:[3.25,3.35,3.382,3.557,3.611]
-            },
-            {
-              name:'NASDAQ',
-              symbol:'usatechidxusd',
-              threshold:0.40,
-              enabled:true,
-              digits:2,
-              tolerance:0.0015,
-              levels:[27364,28000,28150,28886]
-            },
-            {
-              name:'S&P 500',
-              symbol:'usa500idxusd',
-              threshold:0.30,
-              enabled:true,
-              digits:2,
-              tolerance:0.0015,
-              levels:[7200,7240,7355,7425,7475]
-            },
-            {
-              name:'WTI',
-              symbol:'lightcmdusd',
-              threshold:0.50,
-              enabled:false,
-              digits:3,
-              tolerance:0.0015,
-              levels:[83,85,87.46]
-            }
+          const FILE='proximity-state-v1.json', M=60000, MIN=70, RESET=.30;
+          const items=[
+            ['ORO','xauusd',.40,true,2,.0015,[3590,3605,3616,3628,3687,3691,3705,3720]],
+            ['GAS','gascmdusd',.75,true,3,.003,[3.25,3.35,3.382,3.557,3.611]],
+            ['NASDAQ','usatechidxusd',.40,true,2,.0015,[27364,28000,28150,28886]],
+            ['S&P 500','usa500idxusd',.30,true,2,.0015,[7200,7240,7355,7425,7475]],
+            ['WTI','lightcmdusd',.50,false,3,.0015,[83,85,87.46]]
           ];
-
-          const state = fs.existsSync(FILE)
-            ? JSON.parse(fs.readFileSync(FILE,'utf8'))
-            : {};
-
-          let structural = {};
-
-          try {
-            structural = JSON.parse(
-              fs.readFileSync(STRUCTURAL,'utf8')
-            );
-          } catch(e) {
-            console.error('JSON strutturale non disponibile:',e.message);
-          }
-
-          const topic = process.env.NTFY_TOPIC?.trim();
-
-          if (!topic) {
-            throw new Error('Secret NTFY mancante');
-          }
-
-          function fresh(value,maxAge) {
-            const timestamp = Date.parse(value);
-            const age = Date.now()-timestamp;
-
-            return Number.isFinite(timestamp)
-              && age >= 0
-              && age <= maxAge;
-          }
-
-          function validZone(z) {
-            return z
-              && Number.isFinite(z.price)
-              && Number.isFinite(z.min)
-              && Number.isFinite(z.max)
-              && Number.isFinite(z.score)
-              && z.price > 0
-              && z.min > 0
-              && z.max >= z.min
-              && z.score >= MIN_SCORE
-              && z.score <= 100;
-          }
-
-          function distance(price,z) {
-            if (price >= z.min && price <= z.max) {
-              return 0;
-            }
-
-            const edge = price < z.min ? z.min : z.max;
-
-            return Math.abs(price-edge)/edge*100;
-          }
-
-          function related(a,b,tolerance) {
-            const gap = Math.max(
-              0,
-              a.min-b.max,
-              b.min-a.max
-            );
-
-            return gap/Math.min(a.price,b.price) <= tolerance;
-          }
-
-          function crossed(previous,price,z) {
-            return (
-              previous < z.min && price >= z.min
-            ) || (
-              previous > z.max && price <= z.max
-            );
-          }
-
-          function structuralZones(item) {
-            const data = structural.instruments?.[item.symbol];
-
-            if (
-              structural.version !== '3.1'
-              || !data
-              || data.status !== 'OK'
-              || !fresh(structural.generatedAt,MAX_STRUCT_AGE)
-              || !fresh(data.updatedAt,MAX_STRUCT_AGE)
-              || !fresh(data.referenceTime,MAX_REFERENCE_AGE)
-            ) {
-              console.log(
-                item.name,
-                'STRUTTURA ASSENTE O OBSOLETA - SOLO MANUALI'
-              );
-
-              return [];
-            }
-
-            const raw = [
-              ...(Array.isArray(data.allZones) ? data.allZones : []),
-              ...(Array.isArray(data.supports) ? data.supports : []),
-              ...(Array.isArray(data.resistances) ? data.resistances : []),
-              ...(Array.isArray(data.activeZones) ? data.activeZones : []),
-              ...(Array.isArray(data.strongest) ? data.strongest : [])
-            ];
-
-            const unique = new Map();
-
-            for (const z of raw) {
-              if (!validZone(z)) continue;
-
-              const key = [
-                z.price.toFixed(item.digits+2),
-                z.min.toFixed(item.digits+2),
-                z.max.toFixed(item.digits+2)
-              ].join(':');
-
-              if (
-                !unique.has(key)
-                || unique.get(key).score < z.score
-              ) {
-                unique.set(key,{
-                  price:z.price,
-                  min:z.min,
-                  max:z.max,
-                  score:z.score,
-                  tf:Array.isArray(z.tf) ? z.tf : [],
-                  touches:z.touches,
-                  reaction:z.reaction,
-                  manual:false,
-                  manualLevels:[]
-                });
+          const state=fs.existsSync(FILE)?JSON.parse(fs.readFileSync(FILE,'utf8')):{};
+          let structural={};
+          try{structural=JSON.parse(fs.readFileSync('structural-levels-v3.json','utf8'));}catch(e){console.log(e.message);}
+          const topic=process.env.NTFY_TOPIC?.trim();
+          if(!topic)throw Error('Secret NTFY mancante');
+          const fresh=(t,max)=>{const a=Date.now()-Date.parse(t);return a>=0&&a<=max;};
+          const dist=(p,z)=>p<z.min?(z.min-p)/z.min*100:p>z.max?(p-z.max)/z.max*100:0;
+          const cross=(a,b,z)=>(a<z.min&&b>=z.min)||(a>z.max&&b<=z.max);
+          const related=(a,b,t)=>Math.max(0,a.min-b.max,b.min-a.max)/Math.min(a.price,b.price)<=t;
+          function build(s,levels){
+            const d=structural.instruments?.[s], map=new Map();
+            if(structural.version==='3.1'&&d?.status==='OK'&&fresh(structural.generatedAt,120*M)&&fresh(d.updatedAt,120*M)&&fresh(d.referenceTime,180*M)){
+              for(const z of d.allZones||[]){
+                if(![z.price,z.min,z.max,z.score].every(Number.isFinite)||z.price<=0||z.min<=0||z.max<z.min||z.score<MIN||z.score>100)continue;
+                const k=[z.price,z.min,z.max].join(':');
+                if(!map.has(k)||map.get(k).score<z.score)map.set(k,{...z,manual:false,manualLevels:[]});
               }
+            }else console.log(s,'STRUTTURA OBSOLETA: SOLO MANUALI');
+            const zones=[...map.values()];
+            for(const p of levels){
+              const z=zones.filter(x=>!x.manual&&p>=x.min&&p<=x.max).sort((a,b)=>b.score-a.score)[0];
+              if(z)z.manualLevels.push(p);
+              else zones.push({price:p,min:p,max:p,score:null,manual:true,manualLevels:[p],tf:[]});
             }
-
-            return [...unique.values()];
-          }
-
-          function buildZones(item) {
-            const zones = structuralZones(item);
-
-            for (const level of item.levels) {
-              const manual = {
-                price:level,
-                min:level,
-                max:level,
-                score:null,
-                tf:[],
-                manual:true,
-                manualLevels:[level]
-              };
-
-              const matching = zones
-                .filter(z =>
-                  !z.manual
-                  && level >= z.min
-                  && level <= z.max
-                )
-                .sort((a,b) => b.score-a.score)[0];
-
-              if (matching) {
-                matching.manualLevels.push(level);
-              } else {
-                zones.push(manual);
-              }
-            }
-
             return zones;
           }
-
-          async function notify(title,message) {
-            const response = await fetch('https://ntfy.sh',{
-              method:'POST',
-              headers:{
-                'Content-Type':'application/json'
-              },
-              body:JSON.stringify({
-                topic,
-                title,
-                message,
-                priority:4
-              })
-            });
-
-            if (!response.ok) {
-              throw new Error(`NTFY HTTP ${response.status}`);
-            }
+          async function notify(title,message){
+            const r=await fetch('https://ntfy.sh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title,message,priority:4}),signal:AbortSignal.timeout(20000)});
+            if(!r.ok)throw Error('NTFY HTTP '+r.status);
           }
-
-          function describeZone(z,item,price,previous,event) {
-            const f = n => Number(n).toFixed(item.digits);
-
-            const side = previous < z.min
-              ? 'DAL BASSO - RIALZO'
-              : previous > z.max
-                ? 'DALL ALTO - RIBASSO'
-                : 'PREZZO IN ZONA';
-
-            const scenario = previous < z.min
-              ? 'Possibile rifiuto o breakout'
-              : previous > z.max
-                ? 'Possibile tenuta o rottura'
-                : 'Attendere uscita o conferma';
-
-            return [
-              z.manual
-                ? `LIVELLO MANUALE: ${f(z.price)}`
-                : `LIVELLO STRUTTURALE: ${f(z.price)}`,
-              z.min !== z.max
-                ? `Zona: ${f(z.min)} - ${f(z.max)}`
-                : '',
-              z.score !== null
-                ? `Qualita strutturale: ${z.score}/100`
-                : 'Riferimento manuale non classificato',
-              z.tf.length
-                ? `Timeframe: ${z.tf.join(' + ')}`
-                : '',
-              Number.isFinite(z.touches)
-                ? `Test storici: ${z.touches}`
-                : '',
-              Number.isFinite(z.reaction)
-                ? `Reazione storica: ${z.reaction.toFixed(2)}%`
-                : '',
-              !z.manual && z.manualLevels.length
-                ? `Confluenza manuale: ${z.manualLevels.join(', ')}`
-                : '',
-              `Distanza dalla zona: ${distance(price,z).toFixed(2)}%`,
-              side,
-              event,
-              scenario
-            ].filter(Boolean).join('\n');
-          }
-
-          let failures = 0;
-
-          for (const item of instruments) {
-            try {
-              const rows = await getRealTimeRates({
-                instrument:item.symbol,
-                timeframe:'tick',
-                format:'json',
-                last:10
-              });
-
-              const tick = rows
-                .filter(r =>
-                  Number.isFinite(r.bidPrice)
-                  && Number.isFinite(r.askPrice)
-                  && Number.isFinite(r.timestamp)
-                  && r.bidPrice > 0
-                  && r.askPrice >= r.bidPrice
-                )
-                .sort((a,b) => b.timestamp-a.timestamp)[0];
-
-              if (!tick) {
-                console.log(item.name,'DATI ASSENTI');
-                continue;
+          console.log("MOTORE PROXIMITY V3.1 - GAS ON - WTI OFF");
+          let failures=0;
+          for(const [name,s,threshold,enabled,digits,tol,levels] of items){
+            try{
+              const f=p=>Number(p).toFixed(digits);
+              const rows=await getRealTimeRates({instrument:s,timeframe:'tick',format:'json',last:10});
+              const tick=rows.filter(r=>[r.bidPrice,r.askPrice,r.timestamp].every(Number.isFinite)&&r.bidPrice>0&&r.askPrice>=r.bidPrice).sort((a,b)=>b.timestamp-a.timestamp)[0];
+              if(!tick){console.log(name,'DATI ASSENTI');continue;}
+              const age=Date.now()-tick.timestamp;
+              if(age<0||age>5*M){console.log(name,'DATI OBSOLETI',age/M);continue;}
+              const price=tick.bidPrice, zones=build(s,levels);
+              const label=z=>f(z.price)+' ['+(z.score??'MANUALE')+']';
+              console.log('\n'+name,f(price),'BID','UTC',new Date(tick.timestamp).toISOString(),'ETA MIN',(age/M).toFixed(1),'SPREAD',f(tick.askPrice-price));
+              for(const [title,filter] of [['SUPPORTI',z=>z.max<price],['RESISTENZE',z=>z.min>price],['ZONE ATTIVE',z=>dist(price,z)===0]])console.log(title,zones.filter(filter).sort((a,b)=>dist(price,a)-dist(price,b)).slice(0,5).map(label).join(' | '));
+              if(!enabled){console.log('SOLO MONITORAGGIO');continue;}
+              const old=state[s]||{};
+              if(old.timestamp>=tick.timestamp){console.log('TICK GIA ELABORATO');continue;}
+              console.log("NOTIFICHE ATTIVE:",name);
+              const previous=old.priceBasis==='BID'?old.price:NaN;
+              const gap=!Number.isFinite(old.timestamp)||tick.timestamp-old.timestamp>15*M;
+              const prior=Array.isArray(old.zones)?old.zones:[];
+              let candles=[];
+              if(!gap&&Number.isFinite(previous)){
+                try{
+                  const raw=await getRealTimeRates({instrument:s,timeframe:'m1',format:'json',priceType:'bid',dates:{from:new Date(Math.floor(old.timestamp/M)*M),to:new Date(tick.timestamp)}});
+                  candles=raw.filter(c=>[c.timestamp,c.low,c.high].every(Number.isFinite)&&c.low>0&&c.high>=c.low&&c.timestamp>=old.timestamp&&c.timestamp+M<=tick.timestamp).sort((a,b)=>a.timestamp-b.timestamp);
+                }catch(e){console.log('M1 NON DISPONIBILE',e.message);}
               }
-
-              const age = Date.now()-tick.timestamp;
-
-              if (age < 0 || age > MAX_AGE) {
-                console.log(item.name,'DATI NON RECENTI');
-                continue;
+              console.log('CANDELE M1 INTERMEDIE:',candles.length);
+              const next=[],alerts=[];
+              for(const z of zones){
+                const matches=prior.filter(p=>(p.manual===z.manual&&related(p,z,tol))||(p.manualLevels||[]).some(l=>z.manualLevels.includes(l)));
+                let locked=matches.some(p=>p.locked)||z.manualLevels.some(l=>old.locks?.[String(l)]===true);
+                const now=dist(price,z);
+                const stable=z.manual||matches.some(p=>Math.abs(p.min-z.min)/z.price<=.0001&&Math.abs(p.max-z.max)/z.price<=.0001);
+                const historicalOK=!gap&&stable&&Number.isFinite(previous);
+                let event='';
+                if(!locked){
+                  if(historicalOK&&cross(previous,price,z))event='ATTRAVERSAMENTO TRA RILEVAZIONI';
+                  else if(historicalOK&&candles.some(c=>c.low<=z.max&&c.high>=z.min))event='TEST ZONA SU M1 BID';
+                  else if(now<=threshold)event=gap?'PROSSIMITA DOPO INTERRUZIONE':!matches.length?'NUOVA ZONA IN PROSSIMITA':'PROSSIMITA';
+                }
+                if(event){alerts.push({z,event});locked=true;}
+                else if(locked&&now>threshold+RESET)locked=false;
+                next.push({price:z.price,min:z.min,max:z.max,manual:z.manual,manualLevels:z.manualLevels,locked});
               }
-
-              const price = (tick.askPrice+tick.bidPrice)/2;
-              const spread = tick.askPrice-tick.bidPrice;
-
-              const zones = buildZones(item);
-
-              console.log('\n================================');
-              console.log(item.name,price.toFixed(item.digits));
-              console.log('Timestamp:',new Date(tick.timestamp).toISOString());
-              console.log('Spread:',spread);
-              console.log('Zone strutturali:',zones.filter(z => !z.manual).length);
-              console.log('Livelli manuali:',item.levels.length);
-
-              const below = zones
-                .filter(z => z.max < price)
-                .sort((a,b) => distance(price,a)-distance(price,b));
-
-              const above = zones
-                .filter(z => z.min > price)
-                .sort((a,b) => distance(price,a)-distance(price,b));
-
-              const active = zones.filter(
-                z => price >= z.min && price <= z.max
-              );
-
-              const label = z =>
-                `${z.price.toFixed(item.digits)} [${
-                  z.score === null ? 'MANUALE' : z.score+'/100'
-                }]`;
-
-              console.log(
-                'SUPPORTI:',
-                below.slice(0,5).map(label).join(' | ')
-              );
-
-              console.log(
-                'RESISTENZE:',
-                above.slice(0,5).map(label).join(' | ')
-              );
-
-              console.log(
-                'ZONE ATTIVE:',
-                active.map(label).join(' | ') || 'NESSUNA'
-              );
-
-              if (!item.enabled) {
-                console.log('SOLO MONITORAGGIO');
-                continue;
-              }
-
-              const old = state[item.symbol] || {};
-
-              if (old.timestamp >= tick.timestamp) {
-                console.log('TICK GIA ELABORATO');
-                continue;
-              }
-
-              const previous = old.price;
-              const previousZones = Array.isArray(old.zones)
-                ? old.zones
-                : [];
-
-              const legacyLocks = old.locks || {};
-              const nextZones = [];
-              const alerts = [];
-
-              const gap = !Number.isFinite(old.timestamp)
-                || tick.timestamp-old.timestamp > MAX_GAP;
-
-              for (const z of zones) {
-                const matches = previousZones.filter(p =>
-                  p.manual === z.manual
-                  && related(p,z,item.tolerance)
-                );
-
-                const known = matches.length > 0;
-
-                let locked = matches.some(p => p.locked);
-
-                if (
-                  z.manualLevels.some(level =>
-                    legacyLocks[String(level)] === true
-                  )
-                ) {
-                  locked = true;
-                }
-
-                const now = distance(price,z);
-
-                const reset = item.threshold+RESET_MARGIN;
-
-                if (locked && now > reset) {
-                  locked = false;
-                }
-
-                if (!locked && Number.isFinite(previous) && !gap) {
-                  const before = distance(previous,z);
-
-                  const approaching =
-                    before > item.threshold
-                    && now <= item.threshold
-                    && now < before;
-
-                  const crossing = crossed(previous,price,z);
-
-                  const stable = matches.some(p =>
-                    Math.abs(p.min-z.min)/z.price <= 0.0001
-                    && Math.abs(p.max-z.max)/z.price <= 0.0001
-                  );
-
-                  const validMovement = z.manual || (known && stable);
-
-                  if (validMovement && (approaching || crossing)) {
-                    locked = true;
-
-                    alerts.push({
-                      zone:z,
-                      event:crossing
-                        ? 'ATTRAVERSAMENTO TRA RILEVAZIONI'
-                        : 'AVVICINAMENTO'
-                    });
-                  }
-                }
-
-                if (
-                  !known
-                  && !locked
-                  && now <= item.threshold
-                  && !alerts.some(a => a.zone === z)
-                ) {
-                  locked = true;
-                  console.log(
-                    'ZONA INIZIALIZZATA IN PROSSIMITA:',
-                    label(z)
-                  );
-                }
-
-                if (gap && now <= item.threshold) {
-                  locked = true;
-                }
-
-                nextZones.push({
-                  price:z.price,
-                  min:z.min,
-                  max:z.max,
-                  manual:z.manual,
-                  locked
-                });
-              }
-
-              if (alerts.length) {
-                alerts.sort((a,b) =>
-                  (b.zone.score ?? 0)-(a.zone.score ?? 0)
-                );
-
-                const time = new Date(tick.timestamp)
-                  .toLocaleString('it-IT',{
-                    timeZone:'Europe/Rome'
-                  });
-
-                await notify(
-                  `AVVISO !!! - ${item.name}`,
-                  [
-                    'ALERT DI PROSSIMITA V2',
-                    `Prezzo: ${price.toFixed(item.digits)}`,
-                    `Ora italiana: ${time}`,
-                    `Spread fonte: ${spread.toFixed(item.digits)}`,
-                    `Eta dato: ${(age/60000).toFixed(1)} min`,
-                    `Soglia: ${item.threshold}%`,
-                    ...alerts.map(a =>
-                      describeZone(
-                        a.zone,
-                        item,
-                        price,
-                        previous,
-                        a.event
-                      )
-                    ),
-                    'Fonte: Dukascopy MID',
-                    'Livelli strutturali: Dukascopy BID',
-                    'Differenziale Revolut non verificato.',
-                    'Controllare grafico e spread Revolut.',
-                    'Qualita tecnica, non probabilita di successo.',
-                    'NON E UN SEGNALE DI INGRESSO.',
-                    'Attendere conferma V10.',
-                    'Attenzione a leva e liquidazione.'
-                  ].join('\n\n')
-                );
-
+              if(alerts.length){
+                alerts.sort((a,b)=>Number(b.z.manualLevels.length>0)-Number(a.z.manualLevels.length>0)||(b.z.score??0)-(a.z.score??0));
+                const time=new Date(tick.timestamp).toLocaleString('it-IT',{timeZone:'Europe/Rome'});
+                const lines=alerts.map(({z,event})=>`${label(z)} | ${event}\nZona ${f(z.min)} - ${f(z.max)} | Distanza attuale ${dist(price,z).toFixed(2)}%${z.manualLevels.length?' | Manuali '+z.manualLevels.map(f).join(', '):''}${z.tf?.length?' | '+z.tf.join('+'):''}`);
+                await notify(`AVVISO !!! - ${name} - ${f(alerts[0].z.price)}`,['PROSSIMITA V3.1',`Prezzo BID ${f(price)} | ${time}`,`Spread ${f(tick.askPrice-price)} | Eta ${(age/M).toFixed(1)} min | Soglia ${threshold}%`,...lines,'Dukascopy BID; differenziale Revolut non verificato.','NON E UN SEGNALE DI INGRESSO. Attendere conferma V10.'].join('\n\n'));
                 console.log('NTFY INVIATO:',alerts.length);
-              } else {
-                console.log('NESSUN NUOVO ALERT');
-              }
-
-              state[item.symbol] = {
-                price,
-                timestamp:tick.timestamp,
-                zones:nextZones
-              };
-
-            } catch(e) {
-              failures++;
-              console.error(item.name,e);
-            }
+              }else console.log('NESSUN NUOVO ALERT');
+              state[s]={price,priceBasis:'BID',timestamp:tick.timestamp,zones:next};
+            }catch(e){failures++;console.error(name,e.message);}
           }
-
-          fs.writeFileSync(
-            FILE,
-            JSON.stringify(state,null,2)
-          );
-
+          fs.writeFileSync(FILE,JSON.stringify(state,null,2));
           console.log('ERRORI STRUMENTI:',failures);
-
-          if (failures === instruments.length) {
-            throw new Error('Tutti gli strumenti in errore');
-          }
-
+          if(failures===items.length)throw Error('Tutti gli strumenti in errore');
           JS
-
       - name: Salva memoria alert
+        if: always()
         run: |
+          test -f proximity-state-v1.json || exit 1
           git config user.name "Trading Alert Bot"
           git config user.email "bot@users.noreply.github.com"
-
           git add proximity-state-v1.json
-
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-
-          git commit -m "Update proximity V2 state"
-
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update proximity V3.1 state"
           for attempt in 1 2 3; do
             git pull --rebase origin main || exit 1
-
-            if git push origin HEAD:main; then
-              exit 0
-            fi
-
+            if git push origin HEAD:main; then exit 0; fi
             sleep 3
           done
-
           exit 1
