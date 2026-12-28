@@ -1,4 +1,4 @@
-Trading Proximity V2
+name: Trading Proximity V3
 
 on:
   workflow_dispatch:
