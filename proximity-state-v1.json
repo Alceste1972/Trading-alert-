@@ -1,13 +1,15 @@
 {
   "xauusd": {
-    "price": 3604,
-    "timestamp": 1798451449021,
+    "price": 3604.373,
+    "priceBasis": "BID",
+    "timestamp": 1798451684017,
     "zones": [
       {
         "price": 3426.4050000000007,
         "min": 3426.405,
         "max": 3426.405,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -15,6 +17,7 @@
         "min": 3502.69,
         "max": 3502.69,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -22,6 +25,7 @@
         "min": 3564.985,
         "max": 3568.72,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -29,6 +33,7 @@
         "min": 3570.625,
         "max": 3575.125,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -36,6 +41,7 @@
         "min": 3612.075,
         "max": 3615.878,
         "manual": false,
+        "manualLevels": [],
         "locked": true
       },
       {
@@ -43,6 +49,7 @@
         "min": 3641.201,
         "max": 3646.565,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -50,6 +57,9 @@
         "min": 3684.735,
         "max": 3690.165,
         "manual": false,
+        "manualLevels": [
+          3687
+        ],
         "locked": false
       },
       {
@@ -57,6 +67,7 @@
         "min": 3704.335,
         "max": 3704.335,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -64,6 +75,7 @@
         "min": 3742.365,
         "max": 3747.42,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -71,6 +83,7 @@
         "min": 3852.348,
         "max": 3854.095,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -78,6 +91,7 @@
         "min": 3867.637,
         "max": 3872.045,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -85,6 +99,7 @@
         "min": 3955.425,
         "max": 3959.485,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -92,6 +107,7 @@
         "min": 3970.884,
         "max": 3975.328,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -99,6 +115,7 @@
         "min": 4065.545,
         "max": 4070.277,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -106,6 +123,7 @@
         "min": 4141.147,
         "max": 4146.785,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -113,6 +131,7 @@
         "min": 4148.578,
         "max": 4148.578,
         "manual": false,
+        "manualLevels": [],
         "locked": false
       },
       {
@@ -120,6 +139,9 @@
         "min": 3590,
         "max": 3590,
         "manual": true,
+        "manualLevels": [
+          3590
+        ],
         "locked": true
       },
       {
@@ -127,6 +149,9 @@
         "min": 3605,
         "max": 3605,
         "manual": true,
+        "manualLevels": [
+          3605
+        ],
         "locked": true
       },
       {
@@ -134,6 +159,9 @@
         "min": 3616,
         "max": 3616,
         "manual": true,
+        "manualLevels": [
+          3616
+        ],
         "locked": true
       },
       {
@@ -141,6 +169,9 @@
         "min": 3628,
         "max": 3628,
         "manual": true,
+        "manualLevels": [
+          3628
+        ],
         "locked": false
       },
       {
@@ -148,6 +179,9 @@
         "min": 3691,
         "max": 3691,
         "manual": true,
+        "manualLevels": [
+          3691
+        ],
         "locked": false
       },
       {
@@ -155,6 +189,9 @@
         "min": 3705,
         "max": 3705,
         "manual": true,
+        "manualLevels": [
+          3705
+        ],
         "locked": false
       },
       {
@@ -162,19 +199,26 @@
         "min": 3720,
         "max": 3720,
         "manual": true,
+        "manualLevels": [
+          3720
+        ],
         "locked": false
       }
     ]
   },
   "usatechidxusd": {
-    "price": 27715.000500000002,
-    "timestamp": 1798451449968,
+    "price": 27716.419,
+    "priceBasis": "BID",
+    "timestamp": 1798451684844,
     "zones": [
       {
         "price": 27364,
         "min": 27364,
         "max": 27364,
         "manual": true,
+        "manualLevels": [
+          27364
+        ],
         "locked": false
       },
       {
@@ -182,6 +226,9 @@
         "min": 28000,
         "max": 28000,
         "manual": true,
+        "manualLevels": [
+          28000
+        ],
         "locked": false
       },
       {
@@ -189,6 +236,9 @@
         "min": 28150,
         "max": 28150,
         "manual": true,
+        "manualLevels": [
+          28150
+        ],
         "locked": false
       },
       {
@@ -196,19 +246,26 @@
         "min": 28886,
         "max": 28886,
         "manual": true,
+        "manualLevels": [
+          28886
+        ],
         "locked": false
       }
     ]
   },
   "usa500idxusd": {
-    "price": 7393.2545,
-    "timestamp": 1798451450252,
+    "price": 7393.113,
+    "priceBasis": "BID",
+    "timestamp": 1798451684831,
     "zones": [
       {
         "price": 7200,
         "min": 7200,
         "max": 7200,
         "manual": true,
+        "manualLevels": [
+          7200
+        ],
         "locked": false
       },
       {
@@ -216,6 +273,9 @@
         "min": 7240,
         "max": 7240,
         "manual": true,
+        "manualLevels": [
+          7240
+        ],
         "locked": false
       },
       {
@@ -223,6 +283,9 @@
         "min": 7355,
         "max": 7355,
         "manual": true,
+        "manualLevels": [
+          7355
+        ],
         "locked": false
       },
       {
@@ -230,6 +293,9 @@
         "min": 7425,
         "max": 7425,
         "manual": true,
+        "manualLevels": [
+          7425
+        ],
         "locked": true
       },
       {
@@ -237,6 +303,282 @@
         "min": 7475,
         "max": 7475,
         "manual": true,
+        "manualLevels": [
+          7475
+        ],
+        "locked": false
+      }
+    ]
+  },
+  "gascmdusd": {
+    "price": 2.9021,
+    "priceBasis": "BID",
+    "timestamp": 1798451659791,
+    "zones": [
+      {
+        "price": 2.8112000000000004,
+        "min": 2.8071,
+        "max": 2.8153,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 2.8266684210526316,
+        "min": 2.8213,
+        "max": 2.8291,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 2.8334,
+        "min": 2.8334,
+        "max": 2.8334,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 2.848130434782609,
+        "min": 2.8451,
+        "max": 2.8493,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 2.9057000000000004,
+        "min": 2.9043,
+        "max": 2.9064,
+        "manual": false,
+        "manualLevels": [],
+        "locked": true
+      },
+      {
+        "price": 2.919273529411764,
+        "min": 2.9164,
+        "max": 2.9234,
+        "manual": false,
+        "manualLevels": [],
+        "locked": true
+      },
+      {
+        "price": 2.9761588235294116,
+        "min": 2.9742,
+        "max": 2.9831,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 2.9881714285714285,
+        "min": 2.9841,
+        "max": 2.9914,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.0147800000000005,
+        "min": 3.0119,
+        "max": 3.0179,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.051629411764706,
+        "min": 3.0511,
+        "max": 3.0541,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.0902199999999995,
+        "min": 3.0893,
+        "max": 3.0921,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.1557999999999997,
+        "min": 3.1533,
+        "max": 3.1602,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.1894400000000003,
+        "min": 3.1863,
+        "max": 3.1933,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.2502249999999995,
+        "min": 3.2471,
+        "max": 3.2521,
+        "manual": false,
+        "manualLevels": [
+          3.25
+        ],
+        "locked": false
+      },
+      {
+        "price": 3.2895250000000003,
+        "min": 3.2873,
+        "max": 3.2953,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.3135,
+        "min": 3.3101,
+        "max": 3.3162,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.3293705882352937,
+        "min": 3.3272,
+        "max": 3.3363,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.3492869565217394,
+        "min": 3.3481,
+        "max": 3.3552,
+        "manual": false,
+        "manualLevels": [
+          3.35
+        ],
+        "locked": false
+      },
+      {
+        "price": 3.3923900000000002,
+        "min": 3.3861,
+        "max": 3.3944,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.4082705882352946,
+        "min": 3.4034,
+        "max": 3.4134,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.4376151515151516,
+        "min": 3.4334,
+        "max": 3.4401,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.4643,
+        "min": 3.4581,
+        "max": 3.4682,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.587330555555556,
+        "min": 3.5822,
+        "max": 3.5911,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.64961935483871,
+        "min": 3.6454,
+        "max": 3.6551,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.719611764705882,
+        "min": 3.7122,
+        "max": 3.7212,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.7495052631578947,
+        "min": 3.7474,
+        "max": 3.7554,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.7934869565217393,
+        "min": 3.7874,
+        "max": 3.7974,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 4.030088235294118,
+        "min": 4.0294,
+        "max": 4.0333,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 4.0944,
+        "min": 4.0944,
+        "max": 4.0944,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3.382,
+        "min": 3.382,
+        "max": 3.382,
+        "manual": true,
+        "manualLevels": [
+          3.382
+        ],
+        "locked": false
+      },
+      {
+        "price": 3.557,
+        "min": 3.557,
+        "max": 3.557,
+        "manual": true,
+        "manualLevels": [
+          3.557
+        ],
+        "locked": false
+      },
+      {
+        "price": 3.611,
+        "min": 3.611,
+        "max": 3.611,
+        "manual": true,
+        "manualLevels": [
+          3.611
+        ],
         "locked": false
       }
     ]
