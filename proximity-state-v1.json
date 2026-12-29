@@ -1,8 +1,8 @@
 {
   "xauusd": {
-    "price": 3609.995,
+    "price": 3607.235,
     "priceBasis": "BID",
-    "timestamp": 1798537550566,
+    "timestamp": 1798537847618,
     "zones": [
       {
         "price": 3426.4050000000007,
@@ -231,9 +231,9 @@
     ]
   },
   "usatechidxusd": {
-    "price": 27863.708,
+    "price": 27849.375,
     "priceBasis": "BID",
-    "timestamp": 1798537551344,
+    "timestamp": 1798537848873,
     "zones": [
       {
         "price": 24912.043,
@@ -406,9 +406,9 @@
     ]
   },
   "usa500idxusd": {
-    "price": 7410.366,
+    "price": 7408.112,
     "priceBasis": "BID",
-    "timestamp": 1798537551248,
+    "timestamp": 1798537848889,
     "zones": [
       {
         "price": 6858.303,
@@ -591,9 +591,9 @@
     ]
   },
   "gascmdusd": {
-    "price": 2.7571,
+    "price": 2.7614,
     "priceBasis": "BID",
-    "timestamp": 1798537539864,
+    "timestamp": 1798537824348,
     "zones": [
       {
         "price": 2.7081333333333335,
