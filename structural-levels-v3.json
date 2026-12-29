@@ -1,7 +1,7 @@
 {
   "version": "3.1",
   "engineVersion": "3.3",
-  "generatedAt": "2026-12-29T22:42:11.212Z",
+  "generatedAt": "2026-12-29T23:42:19.139Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -9,10 +9,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-29T22:42:11.212Z",
+      "updatedAt": "2026-12-29T23:42:19.139Z",
       "referencePrice": 3541.915,
       "referenceTime": "2026-12-29T22:00:00.000Z",
-      "referenceAgeMinutes": 42.18686666666667,
+      "referenceAgeMinutes": 102.31898333333334,
       "candles": {
         "D1": 152,
         "H4": 204,
@@ -2292,15 +2292,15 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-29T22:42:11.212Z",
+      "updatedAt": "2026-12-29T23:42:19.139Z",
       "referencePrice": 2.7872,
       "referenceTime": "2026-12-29T22:00:00.000Z",
-      "referenceAgeMinutes": 42.18686666666667,
+      "referenceAgeMinutes": 102.31898333333334,
       "candles": {
         "D1": 152,
         "H4": 203,
         "H1": 934,
-        "M10": 528
+        "M10": 527
       },
       "manualLevels": [
         3.25,
@@ -5020,7 +5020,7 @@
         }
       ],
       "fibStatus": "PARTIAL",
-      "fibError": "Dati M10 obsoleti",
+      "fibError": null,
       "fibDiagnostics": {
         "D1": {
           "timeframe": "D1",
@@ -5056,8 +5056,19 @@
         },
         "M10": {
           "timeframe": "M10",
-          "status": "UNAVAILABLE",
-          "error": "Dati M10 obsoleti"
+          "candles": 144,
+          "status": "NO_VALID_SWING",
+          "swings": 34,
+          "candidates": 33,
+          "rejectedDirection": 0,
+          "rejectedATR": 7,
+          "rejectedDuration": 10,
+          "rejectedInvalidation": 16,
+          "validImpulses": 0,
+          "atr": 0.007300000000000052,
+          "minimumImpulse": 0.014600000000000104,
+          "referencePrice": 2.7943,
+          "referenceTime": "2026-12-29T23:40:00.000Z"
         }
       }
     },
@@ -5066,10 +5077,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-29T22:42:11.212Z",
+      "updatedAt": "2026-12-29T23:42:19.139Z",
       "referencePrice": 27734.732,
       "referenceTime": "2026-12-29T22:00:00.000Z",
-      "referenceAgeMinutes": 42.18686666666667,
+      "referenceAgeMinutes": 102.31898333333334,
       "candles": {
         "D1": 151,
         "H4": 199,
@@ -6963,10 +6974,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-29T22:42:11.212Z",
+      "updatedAt": "2026-12-29T23:42:19.139Z",
       "referencePrice": 7391.179,
       "referenceTime": "2026-12-29T22:00:00.000Z",
-      "referenceAgeMinutes": 42.18686666666667,
+      "referenceAgeMinutes": 102.31898333333334,
       "candles": {
         "D1": 151,
         "H4": 199,
@@ -8742,10 +8753,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-29T22:42:11.212Z",
+      "updatedAt": "2026-12-29T23:42:19.139Z",
       "referencePrice": 78.734,
       "referenceTime": "2026-12-29T22:00:00.000Z",
-      "referenceAgeMinutes": 42.18686666666667,
+      "referenceAgeMinutes": 102.31898333333334,
       "candles": {
         "D1": 152,
         "H4": 204,
