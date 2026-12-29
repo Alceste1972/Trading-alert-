@@ -1,8 +1,8 @@
 {
   "xauusd": {
-    "price": 3540.085,
+    "price": 3542.095,
     "priceBasis": "BID",
-    "timestamp": 1798579541306,
+    "timestamp": 1798579867988,
     "zones": [
       {
         "price": 3426.4050000000007,
@@ -583,9 +583,9 @@
     ]
   },
   "gascmdusd": {
-    "price": 2.7871,
+    "price": 2.7851,
     "priceBasis": "BID",
-    "timestamp": 1798578925965,
+    "timestamp": 1798579830809,
     "zones": [
       {
         "price": 2.7067285714285716,
@@ -617,7 +617,7 @@
         "max": 2.8213,
         "manual": false,
         "manualLevels": [],
-        "locked": true
+        "locked": false
       },
       {
         "price": 2.829484210526316,
