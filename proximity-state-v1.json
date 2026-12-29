@@ -1,8 +1,8 @@
 {
   "xauusd": {
-    "price": 3617.825,
+    "price": 3620.075,
     "priceBasis": "BID",
-    "timestamp": 1798528851905,
+    "timestamp": 1798529143238,
     "zones": [
       {
         "price": 3426.4050000000007,
@@ -114,6 +114,14 @@
         "price": 3972.7885714285717,
         "min": 3970.884,
         "max": 3975.328,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
+      {
+        "price": 3997.2133333333336,
+        "min": 3995.655,
+        "max": 4000.33,
         "manual": false,
         "manualLevels": [],
         "locked": false
@@ -231,9 +239,9 @@
     ]
   },
   "usatechidxusd": {
-    "price": 27987.331,
+    "price": 27995.654,
     "priceBasis": "BID",
-    "timestamp": 1798528851636,
+    "timestamp": 1798529144208,
     "zones": [
       {
         "price": 24912.043,
@@ -406,9 +414,9 @@
     ]
   },
   "usa500idxusd": {
-    "price": 7424.251,
+    "price": 7425.381,
     "priceBasis": "BID",
-    "timestamp": 1798528845974,
+    "timestamp": 1798529144860,
     "zones": [
       {
         "price": 6858.303,
@@ -475,7 +483,7 @@
         "locked": true
       },
       {
-        "price": 7428.694029411764,
+        "price": 7428.363135135135,
         "min": 7424.109,
         "max": 7433.378,
         "manual": false,
@@ -541,9 +549,9 @@
         "locked": false
       },
       {
-        "price": 7657.162785714286,
+        "price": 7656.553760000001,
         "min": 7652.658,
-        "max": 7662.238,
+        "max": 7661.581,
         "manual": false,
         "manualLevels": [],
         "locked": false
@@ -599,10 +607,18 @@
     ]
   },
   "gascmdusd": {
-    "price": 2.7474,
+    "price": 2.7494,
     "priceBasis": "BID",
-    "timestamp": 1798528852987,
+    "timestamp": 1798529130311,
     "zones": [
+      {
+        "price": 2.7081333333333335,
+        "min": 2.7042,
+        "max": 2.7101,
+        "manual": false,
+        "manualLevels": [],
+        "locked": false
+      },
       {
         "price": 2.7211666666666665,
         "min": 2.7211,
