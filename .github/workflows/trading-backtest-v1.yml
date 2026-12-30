@@ -10,7 +10,7 @@ permissions:
 jobs:
   historical-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Setup Node
@@ -22,13 +22,13 @@ jobs:
         run: |
           mkdir -p backtest
 
-          npx --yes dukascopy-node -i xauusd -from 2026-09-01 -to 2026-12-30 -t d1 -f csv -dir backtest -fn gold-d1
+          npx --yes dukascopy-node -i xauusd -from 2026-06-01 -to 2026-12-30 -t d1 -f csv -dir backtest -fn gold-d1
 
-          npx --yes dukascopy-node -i xauusd -from 2026-11-01 -to 2026-12-30 -t h4 -f csv -dir backtest -fn gold-h4
+          npx --yes dukascopy-node -i xauusd -from 2026-06-01 -to 2026-12-30 -t h4 -f csv -dir backtest -fn gold-h4
 
-          npx --yes dukascopy-node -i xauusd -from 2026-12-01 -to 2026-12-30 -t h1 -f csv -dir backtest -fn gold-h1
+          npx --yes dukascopy-node -i xauusd -from 2026-06-01 -to 2026-12-30 -t h1 -f csv -dir backtest -fn gold-h1
 
-          npx --yes dukascopy-node -i xauusd -from 2026-12-14 -to 2026-12-30 -t m5 -f csv -dir backtest -fn gold-m5
+          npx --yes dukascopy-node -i xauusd -from 2026-06-01 -to 2026-12-30 -t m5 -f csv -dir backtest -fn gold-m5
 
       - name: Verify files
         run: |
@@ -43,7 +43,7 @@ jobs:
       - name: Upload historical data
         uses: actions/upload-artifact@v4
         with:
-          name: gold-backtest-v1
+          name: gold-backtest-extended-v1
           path: backtest/*.csv
           if-no-files-found: error
           retention-days: 30
