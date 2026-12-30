@@ -1,0 +1,49 @@
+
+name: Trading Backtest V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historical-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download historical GOLD
+        run: |
+          mkdir -p backtest
+
+          npx --yes dukascopy-node -i xauusd -from 2026-09-01 -to 2026-12-30 -t d1 -f csv -dir backtest -fn gold-d1
+
+          npx --yes dukascopy-node -i xauusd -from 2026-11-01 -to 2026-12-30 -t h4 -f csv -dir backtest -fn gold-h4
+
+          npx --yes dukascopy-node -i xauusd -from 2026-12-01 -to 2026-12-30 -t h1 -f csv -dir backtest -fn gold-h1
+
+          npx --yes dukascopy-node -i xauusd -from 2026-12-14 -to 2026-12-30 -t m5 -f csv -dir backtest -fn gold-m5
+
+      - name: Verify files
+        run: |
+          for f in backtest/gold-{d1,h4,h1,m5}.csv; do
+            test -s "$f" || exit 1
+            test "$(wc -l < "$f")" -gt 1 || exit 1
+            echo "$f"
+            wc -l "$f"
+            head -n 3 "$f"
+          done
+
+      - name: Upload historical data
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-backtest-v1
+          path: backtest/*.csv
+          if-no-files-found: error
+          retention-days: 30
