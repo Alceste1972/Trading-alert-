@@ -1,163 +1,9 @@
 {
   "xauusd": {
-    "price": 3538.215,
+    "price": 3543.035,
     "priceBasis": "BID",
-    "timestamp": 1798638940149,
+    "timestamp": 1798639276291,
     "zones": [
-      {
-        "price": 3426.4050000000007,
-        "min": 3426.405,
-        "max": 3426.405,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3502.69,
-        "min": 3502.69,
-        "max": 3502.69,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3567.5581785714285,
-        "min": 3564.985,
-        "max": 3568.72,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3571.5955,
-        "min": 3570.625,
-        "max": 3575.125,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3613.4543095238096,
-        "min": 3611.29,
-        "max": 3615.878,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3643.680783783784,
-        "min": 3641.201,
-        "max": 3646.565,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3661.4158648648645,
-        "min": 3658.435,
-        "max": 3663.325,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3688.236769230769,
-        "min": 3684.735,
-        "max": 3690.165,
-        "manual": false,
-        "manualLevels": [
-          3687
-        ],
-        "locked": false
-      },
-      {
-        "price": 3704.3349999999996,
-        "min": 3704.335,
-        "max": 3704.335,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3746.104806451613,
-        "min": 3742.365,
-        "max": 3747.42,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3852.989538461538,
-        "min": 3852.348,
-        "max": 3854.095,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3958.131666666666,
-        "min": 3955.425,
-        "max": 3959.485,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3972.7885714285717,
-        "min": 3970.884,
-        "max": 3975.328,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 3997.2133333333336,
-        "min": 3995.655,
-        "max": 4000.33,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 4015.743571428571,
-        "min": 4013.365,
-        "max": 4018.915,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 4024.164565217391,
-        "min": 4021.525,
-        "max": 4027.175,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 4066.9645294117645,
-        "min": 4065.545,
-        "max": 4070.277,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 4145.301315789474,
-        "min": 4141.147,
-        "max": 4146.785,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
-      {
-        "price": 4148.578,
-        "min": 4148.578,
-        "max": 4148.578,
-        "manual": false,
-        "manualLevels": [],
-        "locked": false
-      },
       {
         "price": 3590,
         "min": 3590,
@@ -199,6 +45,16 @@
         "locked": false
       },
       {
+        "price": 3687,
+        "min": 3687,
+        "max": 3687,
+        "manual": true,
+        "manualLevels": [
+          3687
+        ],
+        "locked": false
+      },
+      {
         "price": 3691,
         "min": 3691,
         "max": 3691,
@@ -231,9 +87,9 @@
     ]
   },
   "usatechidxusd": {
-    "price": 27887.142,
+    "price": 27895.865,
     "priceBasis": "BID",
-    "timestamp": 1798638941228,
+    "timestamp": 1798639277389,
     "zones": [
       {
         "price": 24912.043,
@@ -398,9 +254,9 @@
     ]
   },
   "usa500idxusd": {
-    "price": 7402.813,
+    "price": 7403.565,
     "priceBasis": "BID",
-    "timestamp": 1798638941662,
+    "timestamp": 1798639277211,
     "zones": [
       {
         "price": 6858.303,
@@ -583,9 +439,9 @@
     ]
   },
   "gascmdusd": {
-    "price": 2.7333,
+    "price": 2.7324,
     "priceBasis": "BID",
-    "timestamp": 1798638940651,
+    "timestamp": 1798639273705,
     "zones": [
       {
         "price": 2.7067285714285716,
