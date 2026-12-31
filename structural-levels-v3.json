@@ -1,7 +1,7 @@
 {
   "version": "3.1",
   "engineVersion": "3.3",
-  "generatedAt": "2026-12-31T14:02:13.389Z",
+  "generatedAt": "2026-12-31T14:56:59.241Z",
   "minimumScore": 70,
   "instruments": {
     "xauusd": {
@@ -9,10 +9,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-31T14:02:13.389Z",
+      "updatedAt": "2026-12-31T14:56:59.241Z",
       "referencePrice": 3568.335,
       "referenceTime": "2026-12-31T14:00:00.000Z",
-      "referenceAgeMinutes": 2.22315,
+      "referenceAgeMinutes": 56.98735,
       "candles": {
         "D1": 153,
         "H4": 212,
@@ -2339,10 +2339,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-31T14:02:13.389Z",
+      "updatedAt": "2026-12-31T14:56:59.241Z",
       "referencePrice": 2.6291,
       "referenceTime": "2026-12-31T14:00:00.000Z",
-      "referenceAgeMinutes": 2.22315,
+      "referenceAgeMinutes": 56.98735,
       "candles": {
         "D1": 153,
         "H4": 211,
@@ -4887,8 +4887,101 @@
           "distance": 55.733901335057624
         }
       ],
-      "fibonacci": [],
-      "fibStatus": "NO_VALID_SWING",
+      "fibonacci": [
+        {
+          "timeframe": "M10",
+          "direction": "SHORT",
+          "source": "Dukascopy BID",
+          "anchorStart": 2.7294,
+          "anchorEnd": 2.5982,
+          "startTime": "2026-12-31T12:30:00.000Z",
+          "endTime": "2026-12-31T14:00:00.000Z",
+          "confirmedAt": "2026-12-31T14:30:00.000Z",
+          "referenceTime": "2026-12-31T14:50:00.000Z",
+          "impulsePercent": 4.806917271195142,
+          "atr": 0.021985714285714338,
+          "levels": [
+            {
+              "ratio": 0.236,
+              "percent": 23.599999999999998,
+              "price": 2.6291632,
+              "priority": "SECONDARY",
+              "tolerance": 0.005496428571428584,
+              "distancePercent": 1.1766785721023365,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.382,
+              "percent": 38.2,
+              "price": 2.6483184,
+              "priority": "SECONDARY",
+              "tolerance": 0.005496428571428584,
+              "distancePercent": 0.44487097925989366,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.5,
+              "percent": 50,
+              "price": 2.6638,
+              "priority": "SECONDARY",
+              "tolerance": 0.005496428571428584,
+              "distancePercent": 0.13889931676553263,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.618,
+              "percent": 61.8,
+              "price": 2.6792816,
+              "priority": "PRIMARY",
+              "tolerance": 0.005496428571428584,
+              "distancePercent": 0.7159232534571962,
+              "structuralMatches": [],
+              "manualMatches": [],
+              "confluence": false,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            },
+            {
+              "ratio": 0.786,
+              "percent": 78.60000000000001,
+              "price": 2.7013232,
+              "priority": "SECONDARY",
+              "tolerance": 0.005496428571428584,
+              "distancePercent": 1.5260373138615966,
+              "structuralMatches": [
+                {
+                  "price": 2.7067285714285716,
+                  "min": 2.7042,
+                  "max": 2.7101,
+                  "score": 90,
+                  "tf": [
+                    "H4",
+                    "H1",
+                    "D1"
+                  ]
+                }
+              ],
+              "manualMatches": [],
+              "confluence": true,
+              "status": "WATCH_ONLY",
+              "operationalSignal": false
+            }
+          ]
+        }
+      ],
+      "fibStatus": "PARTIAL",
       "fibError": null,
       "fibDiagnostics": {
         "D1": {
@@ -4926,18 +5019,18 @@
         "M10": {
           "timeframe": "M10",
           "candles": 144,
-          "status": "NO_VALID_SWING",
+          "status": "OK",
           "swings": 32,
-          "candidates": 31,
+          "candidates": 16,
           "rejectedDirection": 0,
-          "rejectedATR": 24,
+          "rejectedATR": 14,
           "rejectedDuration": 0,
-          "rejectedInvalidation": 7,
-          "validImpulses": 0,
-          "atr": 0.015657142857142814,
-          "minimumImpulse": 0.03131428571428563,
-          "referencePrice": 2.6291,
-          "referenceTime": "2026-12-31T14:00:00.000Z"
+          "rejectedInvalidation": 1,
+          "validImpulses": 1,
+          "atr": 0.021985714285714338,
+          "minimumImpulse": 0.043971428571428675,
+          "referencePrice": 2.6601,
+          "referenceTime": "2026-12-31T14:50:00.000Z"
         }
       }
     },
@@ -4946,10 +5039,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-31T14:02:13.389Z",
+      "updatedAt": "2026-12-31T14:56:59.241Z",
       "referencePrice": 27434.475,
       "referenceTime": "2026-12-31T14:00:00.000Z",
-      "referenceAgeMinutes": 2.22315,
+      "referenceAgeMinutes": 56.98735,
       "candles": {
         "D1": 152,
         "H4": 207,
@@ -6853,10 +6946,10 @@
       "digits": 2,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-31T14:02:13.389Z",
+      "updatedAt": "2026-12-31T14:56:59.241Z",
       "referencePrice": 7305.121,
       "referenceTime": "2026-12-31T14:00:00.000Z",
-      "referenceAgeMinutes": 2.22315,
+      "referenceAgeMinutes": 56.98735,
       "candles": {
         "D1": 152,
         "H4": 207,
@@ -8634,10 +8727,10 @@
       "digits": 3,
       "status": "OK",
       "source": "Dukascopy BID",
-      "updatedAt": "2026-12-31T14:02:13.389Z",
+      "updatedAt": "2026-12-31T14:56:59.241Z",
       "referencePrice": 80.364,
       "referenceTime": "2026-12-31T14:00:00.000Z",
-      "referenceAgeMinutes": 2.22315,
+      "referenceAgeMinutes": 56.98735,
       "candles": {
         "D1": 153,
         "H4": 212,
